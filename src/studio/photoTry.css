@@ -1,0 +1,84 @@
+.photoTry{display:grid;grid-template-columns:198px 1fr 210px;gap:16px;font-size:13px;margin-top:12px;color:#302c29}
+.photoTry aside{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:579px;padding:1px;background:white;border:none}
+.photoTry button{margin:0;width:100%;padding:6px 2px;border:1px solid #dedbd5;border-radius:5px;background:white;font-size:13px}
+.photoTry button.selected,.photoTry .fitExport{background:#2b2724;color:white}
+.photoTry button:disabled{opacity:.45}
+.photoTry h3{margin:2px 0 0;font-size:15px}
+.photoTry small{font-size:12px;color:#716860;line-height:1.6}
+.fitMethods,.fitThumb,.photoTry label{display:flex;align-items:center;gap:5px}
+.photoTry .fitModes:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.photoTry label{margin:1px 0;justify-content:space-between;font-size:12px}
+.photoTry label input[type=range]{width:100px;flex:1;accent-color:#645546}
+.photoTry .fitChoice select{min-width:0;flex:1;max-width:72%}
+.photoTry .fitConsent{justify-content:start;cursor:pointer}
+.photoTry .fitConsent input{width:15px;flex-shrink:0;accent-color:#46392e}
+.fitThumb img{width:85px;height:85px;object-fit:contain;background:#f6f3ef}
+.fitCrop{position:relative;width:fit-content;margin:0 auto}
+.fitCrop canvas{max-width:192px;max-height:126px;display:block;cursor:crosshair;touch-action:none}
+.fitCrop i{position:absolute;border:1px solid white;outline:1px solid #30251b;pointer-events:none}
+.fitMiddle{display:flex;flex-direction:column;gap:10px;background:white;min-width:0}
+.fitScreen{display:grid;height:498px;background:#f5f2ed;place-items:center;text-align:center}
+.fitScreen strong{font-size:25px;font-weight:500;letter-spacing:2px}
+.fitFrame{position:relative;max-width:100%;overflow:hidden}
+.fitFrame img,.fitFrame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fitFrame i{position:absolute;top:0;bottom:0;border-left:1px solid white}
+.fitMiddle [role=status]{text-align:center;color:#79583a;overflow-wrap:anywhere}
+.fitCompare{display:flex;gap:14px;align-items:center}.fitCompare button{width:90px;padding:4px}.fitCompare label{flex:1}
+.photoTry aside:last-child{gap:4px}.photoTry aside:last-child small{line-height:1.42}
+
+.photoTry label input[type=range]{padding:0;height:18px;margin:4px 0;border:0}.photoTry .fitConsent input{margin:0}.photoTry aside:last-child button{padding:5px 2px}
+
+.fitFrame img,.fitFrame i{pointer-events:none;user-select:none}
+
+.photoTry{position:relative}
+.photoTry:has(.tryMask)>:not(.tryMask){display:none}
+.tryMask{grid-column:1/-1;min-width:0;background:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px}
+.tryMask canvas{touch-action:none;max-width:100%;max-height:min(430px,55dvh);cursor:crosshair;object-fit:contain}
+.tryMask .fitMethods,.tryMask label{width:min(100%,430px)}
+.tryMask .fitMethods button{min-height:36px}
+.fitTabs{display:none}
+.mixDress{width:min(92vw,530px);border:0;border-radius:12px;padding:16px;max-height:92dvh;overflow:auto;background:white;color:#2a3331}
+.mixDress::backdrop{background:#1d2421a1}
+.mixDress header,.mixDress div,.mixDress label{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.mixDress p,.mixDress label{font-size:13px;margin:8px 0}
+.mixDress label input{flex:1;min-width:0;accent-color:#245448}
+.mixDress div button{margin:0;flex:1;padding:9px 1px;font-size:13px}
+.mixDress canvas{display:block;width:min(100%,50dvh);aspect-ratio:1;margin:10px auto;background:#f2efe8;cursor:crosshair;touch-action:none}
+.mixDress button[aria-pressed=true]{background:#285851;color:white}
+.mixDress>button.primary{width:100%;margin-top:10px}
+.photoTry .fitModes button:nth-child(5):last-child{grid-column:1/-1}
+.photoTry .garmentRedraw{flex-shrink:0;min-width:0;background:#f7f5ef;border:1px solid #dedbd5;border-radius:6px;padding:7px}
+.garmentRedraw summary{cursor:pointer;font-weight:600}
+.garmentRedraw[open]>*+*{display:block;margin:6px 0 0}
+.garmentRedraw[open] label,.garmentRedraw[open] .fitMethods{display:flex;margin-top:6px;gap:6px}
+.garmentRedraw input[type=text]{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:6px;background:white;color:#302c29;border-radius:4px;border:1px solid #cfc8bd}
+.garmentRedraw input[type=checkbox]{flex:none;width:15px;margin:0}
+.garmentRedraw[open] .redrawPair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.garmentRedraw .redrawPair img{width:100%;aspect-ratio:1;object-fit:contain;background:white;min-width:0}
+.clothPoints input{max-width:100%}
+.clothPoints button[aria-pressed=true]{background:#153f38;color:white}
+.clothPoints div button{font-size:12px;padding:6px}
+.fitAdjust,.fitOutput{display:contents}
+.fitScreen{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){
+ .photoTry{grid-template-columns:minmax(0,1fr);gap:10px;--fit-height:min(42dvh,450px)}
+ .fitTabs{display:flex;gap:5px}
+ .photoTry button{min-height:38px}
+ .photoTry aside{max-height:none;overflow:visible;gap:7px}
+ .photoTry aside:last-child{gap:6px}
+ .photoTry[data-panel="0"] aside:last-child,.photoTry:not([data-panel="0"]) .fitSources,
+ .photoTry[data-panel="1"] .fitOutput,.photoTry[data-panel="2"] .fitAdjust{display:none}
+ .fitMiddle{grid-row:2;gap:6px}
+ .fitScreen{height:var(--fit-height)}
+ .fitScreen.empty{height:auto;padding:16px 0}
+ .fitScreen.empty strong{display:none}
+ .fitScreen.empty p{margin:0 0 5px}
+ .fitCompare{gap:7px;flex-wrap:wrap}
+ .fitCompare label{min-width:150px}
+ .photoTry label{min-height:30px;font-size:13px}
+ .photoTry .fitSources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fitSources>:nth-child(n+3){grid-column:1/-1}
+ .fitThumb{justify-content:center}
+ .fitAdjust h3{display:none}
+ .tryMask .fitMethods button{font-size:12px}
+}

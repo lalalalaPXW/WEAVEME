@@ -1,0 +1,147 @@
+.playGems{grid-column:1/-1;margin-top:16px}
+.playGems>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.play .playGems button{font-size:12px;gap:6px;padding:9px 0;border:1px solid #e9e6df}
+.playGems button[aria-pressed=true]{border-color:#222}
+.playGems i{width:18px;height:18px;border-radius:50%}
+/* One studio shell. The rail docks below the object on narrow screens. */
+.guestSite body:has(.play),.guestSite body:has(.demoBoot){zoom:1!important;width:100%;height:auto;min-height:100svh;overflow:auto;background:white}
+.play{--ink:#202022;--line:#e5e3de;--paper:#f7f6f3;color:var(--ink);font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+.play button,.playHead,.playHistory,.playTitle,.playTabs,.playParts,.playActions,.playCaption,.playCaption span,.playShade,.playShade label,.playModes{display:flex;align-items:center;justify-content:center;gap:9px}
+.play button{padding:10px 13px;white-space:nowrap;border-radius:5px;transition:background .16s}
+.play button.primary{background:var(--ink);color:white}
+.play button.primary:hover{background:#434343}
+.playHead{height:76px;border-bottom:1px solid var(--line);gap:18px;padding:0 clamp(24px,3vw,52px)}
+.playHead b{display:flex;align-items:center;gap:12px;font:800 25px Arial;letter-spacing:-1.7px;margin-right:5px}
+.playHead b span{font:700 33px Georgia,serif;line-height:1}
+.playHead .edition{color:#79766f;font-size:13px;border-left:1px solid #d3d0ca;padding-left:22px;letter-spacing:.06em}
+.playHead button svg,.playTitle button svg,.playCaption svg,.askPlay svg{width:18px;height:18px}
+.playHistory{margin-left:auto;gap:0;border-right:1px solid var(--line);padding-right:16px}
+.playHistory button+button svg{transform:scaleX(-1)}
+.playHead .playOpen{padding-inline:24px}
+.playGrid{display:grid;grid-template-columns:86px minmax(0,1fr) clamp(370px,30vw,485px);min-height:calc(100svh - 76px)}
+.playRail{background:var(--ink);display:flex;flex-direction:column;gap:10px;align-items:stretch;padding:20px 7px}
+.playRail button{flex-direction:column;font-size:13px;line-height:1.3;color:white;padding:15px 2px}
+.playRail button:hover,.playRail button[aria-pressed=true]{background:#414145}
+.playArt{background:radial-gradient(ellipse at 52% 40%,#fff 0,#f6f5f1 75%,#f2f1ed 100%);display:flex;flex-direction:column;min-width:0;min-height:0;justify-content:space-between}
+.playTabs{height:84px;gap:18px}
+.playTabs button{color:#74716c;letter-spacing:.02em}
+.playTabs button[aria-pressed=true]{background:#fff;color:#181818;font-weight:bold;box-shadow:0 2px 12px #4136270d,0 0 0 1px #29231a11}
+.playTabs button svg{width:21px;height:21px}
+.showpiece{display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.playScreen{margin:auto;width:min(100%,max(440px,calc(100svh - 260px)));touch-action:none;cursor:grab}
+.playScreen:active{cursor:grabbing}
+.play .playScreen>svg{margin:0;background:transparent;max-width:none;max-height:none;position:absolute;inset:0}
+.playCaption{margin:14px auto 32px;font-size:14px;color:#53514c;gap:16px;background:#ffffffdf;box-shadow:0 2px 12px #5047390a;border:1px solid #0001;border-radius:30px;padding:0 10px 0 20px}
+.playCaption span{border-right:1px solid #dedbd4;padding-right:20px}
+.playCaption button{padding:11px 12px 11px 0}
+.playCaption button:hover{background:none;color:black}
+.showpiece:has(.boardTools) .playCaption{visibility:hidden}
+.playScreen .boardTools{top:100%;left:0;right:0;align-items:center}
+.playScreen .boardTools small{max-width:none;font-size:12px;white-space:nowrap;background:none;border:0;box-shadow:none}
+.playEdit{display:flex;flex-direction:column;background:white;padding:clamp(26px,3.5vw,58px) clamp(22px,2.6vw,44px) 16px;border-left:1px solid var(--line);min-width:0}
+.playKicker{font:11px Arial;letter-spacing:.21em;color:#81786c;margin-bottom:14px}
+.playTitle,.playShade{justify-content:space-between}
+.playTitle h1{font-size:26px;margin:0;letter-spacing:-.035em}
+.playTitle .playMotion{margin-left:auto;white-space:nowrap}
+.playTitle:has(.playMotion){flex-wrap:wrap}
+.playTitle .try{border:1px solid #d3d0ca;padding:7px 12px;font-size:14px}
+.playModes{justify-content:flex-start;border-bottom:1px solid var(--line);margin-top:21px;gap:26px}
+.playModes button{border-radius:0;color:#706f6a;border-bottom:2px solid transparent;padding:10px 2px}
+.playModes button[aria-pressed=true]{font-weight:bold;border-color:var(--ink);color:var(--ink)}
+.playEdit h2{font-size:14px;margin:30px 0 13px}
+.playParts,.playActions{gap:9px}
+.playParts button,.playActions button,.playFinishes button{flex:1;padding:11px 4px;background:white;border:1px solid #dedcd7;font-size:14px}
+.playParts button[aria-pressed=true],.playFinishes button[aria-pressed=true]{border-color:var(--ink);background:#f9f8f5;font-weight:600}
+.play i{display:inline-block;width:17px;height:17px;vertical-align:-2px;border:1px solid #0001;border-radius:50%}
+.playShade{margin:29px 0 14px}
+.playShade h2{margin:0}
+.playShade label{position:relative;cursor:pointer;color:#706f6a;font:12px Consolas,monospace;padding:5px 0}
+.playShade input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.playShade label:focus-within{outline:2px solid #474748}
+.playPalette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.playPalette button{aspect-ratio:1.05;border-radius:5px;padding:0;box-shadow:inset 0 0 0 1px #0001}
+.playPalette button[aria-pressed=true]{outline:1.5px solid black;outline-offset:2px}
+.play .askPlay{margin:28px 0 12px;padding:15px 16px;background:#f6f4ef;border-radius:6px;font-size:14px}
+.play .askPlay span{margin-left:auto}
+.play .askPlay:hover,.playActions button:not(.primary):hover{background:#eae6df}
+.playFinishes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.playAdvice textarea{margin:18px 0 8px;padding:14px;line-height:1.6;min-height:100px;width:100%;border:1px solid #ddd9d0;border-radius:6px;resize:vertical}
+.playTune{display:grid;gap:6px;font-size:13px}
+.playTune label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.playTune input{width:64px;height:32px;border:1px solid #dedcd7;background:white;cursor:pointer}
+.playAdvice small{display:block;margin:12px auto}
+.playAdvice>button{display:inline-flex;margin:6px 4px 0 0;border:1px solid var(--line)}
+.play .compare{margin:18px 0;width:100%}
+.play [role=status]{line-height:1.7;color:#48533f;overflow-wrap:anywhere}
+.play [role=status]:not(:empty){margin-top:10px}
+.play p,.play small{font-size:12px;line-height:1.7;color:#726e68}
+.playEnd{margin-top:auto;padding-top:25px}
+.playEnd p{text-align:center}
+.demoLoad{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#222;color:white;border-radius:8px}
+@media(max-width:1040px){
+ .playHead .edition{display:none}.playHead{gap:9px}
+ .playGrid{grid-template-columns:68px minmax(0,1fr) 318px}
+ .playTabs{gap:6px}.playTabs button{font-size:14px;padding:9px}
+ .playScreen{width:min(100%,max(360px,calc(100svh - 260px)))}
+ .playEdit{padding:30px 20px 12px}
+ .playRail{padding-inline:4px}
+ .playParts button{gap:5px}
+}
+@media(min-width:881px) and (max-height:820px){
+ .playEdit{padding:14px 22px 6px}.playTabs{height:65px}.playCaption{margin:6px auto 15px}
+ .playTitle{margin-bottom:14px}.playShade{margin:20px 0 12px}.playEnd{padding-top:12px}
+}
+@media(max-width:880px){
+ .playHead{height:66px;padding:0 22px}
+ .playGrid{grid-template-columns:70px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100svh - 66px)}
+ .playRail{grid-row:1/3}
+ .playTabs{height:62px}
+ .playScreen{width:min(95%,47svh)}
+ .playCaption{margin:5px auto 16px;font-size:12px}
+ .playCaption button{padding-block:7px}
+ .playEdit{padding:23px max(5vw,24px);border-top:1px solid var(--line);display:grid;gap:16px 6%;grid-template-columns:1fr 1fr;align-content:start}
+ .playKicker,.playModes,.playEdit>h2{display:none}
+ .playTitle{grid-column:1/3}.playTitle h1{font-size:22px}
+ .playShade{grid-column:2;grid-row:2;margin:0}.playPalette{grid-column:2;grid-row:3/5;align-self:start}
+ .playParts{align-self:start}.play .askPlay{margin:0;align-self:start}
+ .playEnd{margin:0;padding-top:0}.playEnd p{margin-bottom:0}
+ .playEdit>.playAdvice,.playEdit>.playFinishes,.playEdit>[role=status]:not(:empty),.playEdit>p,.playEdit>input{grid-column:1/3}
+ .playEdit>[role=status]:empty{display:none}
+ .playEdit h2{margin:0 0 9px}
+}
+@media(max-width:680px){
+ .playHead{height:58px;gap:6px;padding:0 14px}
+ .playHead b{font-size:18px;gap:6px;letter-spacing:-1px}
+ .playHead b span{font-size:22px}
+ .playHead button{padding:8px}
+ .playHead button span{display:none}
+ .playHead .playOpen{padding:7px 11px;font-size:13px}
+ .playHistory{padding:0;border:0}
+ .playHead:has(.resume) .playHistory{display:none}.playHead .resume{margin-left:auto;font-size:12px;padding-inline:2px}
+ .playGrid{display:flex;flex-direction:column;min-height:0}
+ .playTabs{height:54px;gap:3px}
+ .playTabs button{font-size:13px;gap:6px;padding:7px 11px}
+ .playTabs button svg,.playRail svg{width:18px;height:18px}
+ .playScreen{width:min(88vw,36svh)}
+ .playCaption{margin:2px auto 10px;padding-left:12px;gap:10px;font-size:11px}
+ .playCaption span{padding-right:10px}
+ .playCaption button{padding-block:5px}
+ .playCaption svg{width:16px;height:16px}
+ .playRail{order:2;flex-direction:row;justify-content:space-around;gap:0;padding:4px 6px}
+ .playRail button{flex:1;font-size:11px;gap:4px;padding:6px 0}
+ .playEdit{display:flex;order:3;gap:0;padding:16px 20px;border:0}
+ .playTitle{margin-bottom:13px}.playTitle h1{font-size:20px}
+ .playTitle .playMotion{margin-left:auto;white-space:nowrap}
+.playTitle:has(.playMotion){flex-wrap:wrap}
+.playTitle .try{font-size:12px;padding:5px 10px}
+ .playParts,.play .askPlay{width:100%}
+ .playParts button{font-size:13px;padding:8px}
+ .playShade{margin:14px 0 9px}.playShade h2{margin:0;font-size:13px}
+ .playPalette{width:100%;gap:7px}.playPalette button{aspect-ratio:1.45}
+ .play .askPlay{margin:16px 0 0;padding:11px 12px}
+ .playEnd{padding-top:13px}
+ .playFinishes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+
+.play button.playLook{margin:12px 0 0;width:100%;min-height:42px;padding:10px 14px;background:#e6efeb;color:#164a3c;justify-content:center;border-radius:6px}
+.play button.playLook:hover{background:#cfdfd8}

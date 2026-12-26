@@ -1,0 +1,22 @@
+.catalogFilters input{width:100%;padding:8px;margin-top:10px}
+aside .catalogFilters button{display:inline-block;width:auto;padding:7px 8px;font-size:13px;margin:4px 0}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.catalog button{background:#f8f7f5;border:1px solid transparent;font-size:13px;padding:8px 0}
+.catalog button:hover{background:#efedea}
+.catalog button[aria-pressed=true]{border-color:#363533}
+.catalog svg{display:block;margin:0 auto 5px;width:70px;height:70px}
+.jewelRoom{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:22px}
+.jewelRoom>div:first-child{text-align:center}
+.jewelRoom svg{display:block;background:#f6f5f2;width:100%;margin-bottom:12px}
+.jewelRoom fieldset{margin:0;border:none;padding:0;min-width:0}
+main>aside fieldset{min-inline-size:0;max-width:100%;margin:0;border:0;padding:0}
+main>aside fieldset select,main>aside fieldset input[type=range]{max-width:100%;width:100%;box-sizing:border-box}
+main>aside fieldset label,main>aside details summary{overflow-wrap:anywhere}
+main>aside fieldset select{display:block;margin:5px 0 10px;padding:6px;border-radius:5px;border:1px solid #ddd}
+main>aside details summary{margin:9px 0}
+main>aside fieldset:has([aria-label="估重材料"]) small{display:block;line-height:1.55;color:#676461}
+.jewelRoom label{display:block;margin:10px 0;font-size:14px}
+.jewelRoom input[type=color]{height:40px;width:118px;display:block}
+.jewelRoom input{margin-top:7px}
+.jewelRoom fieldset button{display:inline-block;width:auto;text-align:center;margin:0}
+.jewelRoom p{font-size:13px;color:#595653}

@@ -1,0 +1,45 @@
+.veil section.room:has(.drapeEditor){width:min(1120px,97vw);padding:10px 23px 16px;max-height:764px}
+.veil section:has(.drapeEditor) .dialogBar{margin-bottom:8px}
+.drapeEditor{display:grid;grid-template-columns:minmax(0,1fr) 425px;gap:24px;color:#233b35}
+.dMain,.dTools{min-width:0}
+.dBoard{width:min(100%,570px);aspect-ratio:1;position:relative;margin:8px auto;background-color:#f1efe9;background-image:linear-gradient(90deg,#3735350b 1px,transparent 1px),linear-gradient(#3735350b 1px,transparent 1px);background-size:5% 5%;box-shadow:inset 0 0 0 1px #0001}
+.dBoard.plain{background:radial-gradient(#fff,#e9e6df)}
+.dBoard.drawing{cursor:crosshair}
+.dBoard>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+.dRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+.dRow button,.dRow select{padding:7px 8px;border:1px solid #dddcd4;border-radius:6px;font-size:13px;background:#fff;color:#293c36;min-height:34px}
+.dRow button:hover,.dRow button[aria-pressed=true],.dRow button.primary{background:#1e5348;color:white}
+.dRow button:disabled{opacity:.44}
+.dMain>.dRow{max-width:570px;margin:0 auto}
+.dMain .primary{margin-left:auto}
+.dTools{background:#f8f8f5;max-height:664px;overflow:auto;border:1px solid #e6e5de;padding:14px 16px;border-radius:10px}
+.dTools h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+.dTools label,.dTools p,.dTools summary,.dNote,.dFine,.dTools small{font-size:13px;line-height:1.65;font-weight:400}
+.dTools label{display:flex;align-items:center;gap:6px;margin-right:6px}
+.dTools input[type=color]{width:35px;height:30px;border:0;padding:0;background:transparent;cursor:pointer}
+.dBrush button{flex:1;background:#e7eee7;border:0;color:#244738}
+.dTools summary{cursor:pointer;margin:12px 0 8px}
+.dTools hr{height:1px;border:0;background:#deddd3;margin:10px 0}
+.dTools select{flex:1;min-width:72px}
+.dTools .dRange{display:grid;grid-template-columns:64px 1fr 55px;margin:8px 0;gap:8px;min-height:25px}
+.dRange span{text-align:right;font-variant-numeric:tabular-nums}
+.dRange input{width:100%;accent-color:#32665b}
+.dNote,.dFine,.dTools small{color:#696e67}
+.dFine{padding-top:8px;border-top:1px solid #deddd3;margin-top:12px}
+.dNote b{color:#a33721}
+@media(max-width:880px){
+ .drapeEditor{grid-template-columns:1fr;gap:9px}
+ .veil section.room:has(.drapeEditor){padding:6px 10px;max-height:95dvh}
+ .dBoard{max-width:49vh}
+ .dTools{max-height:none;padding:10px}
+ .dRow button,.dRow select{padding:6px}
+}
+
+.edgeTools{border:1px solid #c8d8d1;background:#edf5f0;border-radius:8px;margin:8px 0;padding:8px}
+.edgeTools>button{background:none;border:none;color:#174f43;font-weight:600;cursor:pointer}
+.edgeTools small{color:#52635d}
+
+.motifPad svg{display:block;touch-action:none;cursor:crosshair;background:#fffdf5;border:1px solid #acbfb2;border-radius:5px;width:100%;max-height:222px;margin:6px auto}
+.motifPad circle{cursor:grab}
+.motifPad textarea{font:inherit;line-height:1.5;width:100%;min-height:98px;box-sizing:border-box;resize:vertical;background:#fffdf5;color:#20473f}
+.motifPad summary{font-size:13px;cursor:pointer;margin:5px 0}

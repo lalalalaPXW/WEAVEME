@@ -1,0 +1,13 @@
+.briefEditor{padding:10px 0;border-block:1px solid #e7e5df;margin:10px 0}
+.briefEditor summary{cursor:pointer;font-weight:600}
+.briefEditor fieldset{padding:0;border:0;margin:0;min-width:0}
+.briefEditor :is(label,small,input,textarea){display:block;margin:6px 0;width:100%;font-size:14px}
+.briefEditor small{color:#67635c;line-height:1.65;font-size:12px}
+.briefEditor textarea{padding:9px;border:1px solid #dcdad4;border-radius:6px;font:inherit;resize:vertical}
+.briefEditor button{font-size:13px;margin:3px 0}
+.briefEditor p{overflow-wrap:anywhere}
+.levels{display:grid;gap:8px;margin-top:14px}
+.levels div{background:#f6f5f2;border-radius:6px;padding:11px 14px}
+.levels small{display:block;margin-top:4px;line-height:1.55}
+.levels b{margin-right:12px}.levels div:last-child b{color:#93532f}
+@media(max-width:680px){.levels b{display:block}.veil .delivery .proofSurface{max-width:100%!important}.delivery .proofSurface>svg{width:100%}}

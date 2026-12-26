@@ -1,0 +1,14 @@
+.airStage{width:590px;height:590px;position:relative;overflow:hidden;pointer-events:none;background:#f5f3ef}
+.airFace{position:absolute;left:16px;top:14px;background:#242626;color:white;padding:6px 12px;border-radius:5px;font-size:14px}
+.airFeedback{position:absolute;top:14px;right:14px;max-width:68%;background:#174c43ed;color:#fff;font-size:13px;border-radius:5px;padding:6px 10px;overflow-wrap:anywhere}
+.airStage progress{position:absolute;left:16px;top:50px;width:136px;height:6px;accent-color:#14735f}
+.airGuide h3{font-size:18px;margin:15px 0 4px}
+.airGuide p{line-height:1.55;font-size:14px;margin:6px 0}
+.airGuide p[role=status]{color:#146353;font-weight:600;min-height:42px}
+.airInstructions{padding:7px 0;border-block:1px solid #ddd;margin-bottom:10px}
+.airInstructions b{color:#282a29}
+.airGuide button{padding:7px 10px}
+@media(max-width:1100px){
+ .veil .orbit .airStage{width:min(100%,56svh);height:auto;aspect-ratio:1;align-self:center}
+ .veil .orbit .airStage canvas:not([hidden]),.veil .orbit .airGuide canvas:not([hidden]){width:100%!important;height:100%!important;aspect-ratio:auto}
+}

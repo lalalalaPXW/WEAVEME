@@ -1,0 +1,206 @@
+{
+  "STONES": {
+    "DIAMOND": {
+      "name": "Diamond",
+      "density": 3.53,
+      "color": "Colorless"
+    },
+    "ALEXANDRITE": {
+      "name": "Alexandrite",
+      "density": 3.73,
+      "color": "Reddish Purple"
+    },
+    "AMETHYST": {
+      "name": "Amethyst",
+      "density": 2.65,
+      "color": "Purple"
+    },
+    "AQUAMARINE": {
+      "name": "Aquamarine",
+      "density": 2.76,
+      "color": "Greenish Blue"
+    },
+    "CITRINE": {
+      "name": "Citrine",
+      "density": 2.65,
+      "color": "Yellow"
+    },
+    "CUBIC_ZIRCONIA": {
+      "name": "Cubic Zirconia",
+      "density": 5.9,
+      "color": "Colorless"
+    },
+    "EMERALD": {
+      "name": "Emerald",
+      "density": 2.76,
+      "color": "Green"
+    },
+    "GARNET": {
+      "name": "Garnet",
+      "density": 4.3,
+      "color": "Red"
+    },
+    "MORGANITE": {
+      "name": "Morganite",
+      "density": 2.76,
+      "color": "Pink"
+    },
+    "PERIDOT": {
+      "name": "Peridot",
+      "density": 3.34,
+      "color": "Yellowish Green"
+    },
+    "QUARTZ": {
+      "name": "Quartz",
+      "density": 2.65,
+      "color": "Pink"
+    },
+    "RUBY": {
+      "name": "Ruby",
+      "density": 4.1,
+      "color": "Red"
+    },
+    "SAPPHIRE": {
+      "name": "Sapphire",
+      "density": 4.1,
+      "color": "Blue"
+    },
+    "SPINEL": {
+      "name": "Spinel",
+      "density": 3.8,
+      "color": "Reddish Purple"
+    },
+    "TANZANITE": {
+      "name": "Tanzanite",
+      "density": 3.38,
+      "color": "Violetish Blue"
+    },
+    "TOPAZ": {
+      "name": "Topaz",
+      "density": 3.57,
+      "color": "Greenish Blue"
+    },
+    "TOURMALINE": {
+      "name": "Tourmaline",
+      "density": 3.22,
+      "color": "Bluish Green"
+    },
+    "ZIRCON": {
+      "name": "Zircon",
+      "density": 4.73,
+      "color": "Greenish Blue"
+    }
+  },
+  "CUTS": {
+    "ROUND": {
+      "name": "Round",
+      "shape": 1,
+      "volume": 1,
+      "correction": 1.3056,
+      "trait": 1
+    },
+    "OVAL": {
+      "name": "Oval",
+      "shape": 5,
+      "volume": 1,
+      "correction": 1.34455
+    },
+    "CUSHION": {
+      "name": "Cushion",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.2852
+    },
+    "PEAR": {
+      "name": "Pear",
+      "shape": 5,
+      "volume": 1,
+      "correction": 1.24936
+    },
+    "MARQUISE": {
+      "name": "Marquise",
+      "shape": 5,
+      "volume": 1,
+      "correction": 1.20412
+    },
+    "PRINCESS": {
+      "name": "Princess",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.43301
+    },
+    "BAGUETTE": {
+      "name": "Baguette",
+      "shape": 3,
+      "volume": 3,
+      "correction": 1.197
+    },
+    "SQUARE": {
+      "name": "Square",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.6,
+      "trait": 1
+    },
+    "EMERALD": {
+      "name": "Emerald",
+      "shape": 3,
+      "volume": 3,
+      "correction": 1.025
+    },
+    "ASSCHER": {
+      "name": "Asscher",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.379,
+      "trait": 1
+    },
+    "RADIANT": {
+      "name": "Radiant",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.3494
+    },
+    "FLANDERS": {
+      "name": "Flanders",
+      "shape": 2,
+      "volume": 2,
+      "correction": 1.2407,
+      "trait": 1
+    },
+    "OCTAGON": {
+      "name": "Octagon",
+      "shape": 2,
+      "volume": 1,
+      "correction": 1.479,
+      "trait": 1
+    },
+    "HEART": {
+      "name": "Heart",
+      "shape": 5,
+      "volume": 1,
+      "correction": 1.29,
+      "trait": 2
+    },
+    "TRILLION": {
+      "name": "Trillion",
+      "shape": 4,
+      "volume": 4,
+      "correction": 1.644,
+      "trait": 2
+    },
+    "TRILLIANT": {
+      "name": "Trilliant",
+      "shape": 4,
+      "volume": 4,
+      "correction": 1.888,
+      "trait": 2
+    },
+    "TRIANGLE": {
+      "name": "Triangle",
+      "shape": 4,
+      "volume": 4,
+      "correction": 1.531
+    }
+  }
+}

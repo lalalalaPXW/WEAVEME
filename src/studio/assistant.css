@@ -1,0 +1,126 @@
+.loom{border-top:1px solid #dedad5;padding-top:16px;line-height:1.55}
+.loom form,.loom .reference{display:flex;align-items:center;gap:12px}
+.loom form input,.loom>input{width:100%;min-width:0;border:1px solid #ccc9c3;border-radius:6px;padding:11px;margin:12px 0}
+.loom form button,.loom label{white-space:nowrap}
+.loom .reference{border-block:1px solid #e8e5df;padding:16px 0;margin:12px 0}
+.loom label{cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.loom img{width:76px;height:72px;object-fit:contain}
+.loom .reference div{display:grid;grid-template-columns:repeat(6,38px);gap:4px}
+.loom .reference button{height:30px;border:1px solid #0001;border-radius:3px}
+.loom small{color:#69635d}
+.loom .proof{padding:16px 20px;background:#f7f6f3;margin-top:12px;border-radius:6px}
+.loom .proof p{margin:9px 0;overflow-wrap:anywhere}
+.agentGrid .loom{padding:18px 28px;min-width:0}
+.agentGrid .shelf{padding:23px 18px}
+.shelf button{width:100%;overflow-wrap:anywhere;margin:2px 0}
+.shelf input{width:100%;margin-top:14px}
+.shelf hr{border:0;border-top:1px solid #dedbd5;margin:20px 0}
+.agentGrid .agentProof{padding:18px 26px}
+.agentCanvas{height:276px;pointer-events:none;margin-top:10px}
+.loom .proof{border-left:3px solid #8a7257;flex:none;margin:6px 0;padding:12px 16px}
+.agentProof .styleBook{border-block:1px solid #dfdcd6;padding:12px 0;margin:8px 0 16px;font-size:13px}
+.styleBook summary{cursor:pointer;font-weight:bold}
+.styleBook input{min-width:0;width:54%;padding:8px;border:1px solid #ddd;border-radius:6px}
+.styleBook button{padding:7px;font-size:13px}
+.styleBook .savedColors{padding:8px 0;border-top:1px solid #eceae6}
+.styleBook .savedColors>div{display:flex;justify-content:space-between;align-items:center}
+.styleBook .savedColors>button,.styleBook>div>span{display:inline-block;width:36px;height:36px;border:1px solid #0002;border-radius:7px;margin:4px}
+.loom .proofDetails{max-height:166px;overflow:auto}
+.loom .lookSwitch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.loom .lookSwitch strong{margin-right:5px}
+.loom .lookSwitch button{border-radius:6px;padding:6px 10px;font-size:14px;background:white}
+.loom .lookSwitch button[aria-pressed=true]{background:#214e41;color:white}
+.loom .lookSwitch small{margin-left:auto}
+@media(min-width:981px){.loom .lookSwitch+.proofDetails{max-height:min(290px,34svh)}}
+.loom .proofDetails p{margin:4px 0;font-size:14px;line-height:1.5}
+.loom .nextEdit{display:flex;gap:4px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.loom .nextEdit input{flex:1;min-width:135px;border:1px solid #d8d5d1;border-radius:6px;padding:8px}
+.loom .nextEdit button{padding:6px 10px;font-size:13px}
+.loom .chat .repeatDesign{display:block;background:#fff;border:1px solid #e0dcd5;border-radius:6px;padding:7px 11px;margin-top:10px;font-size:13px}
+@media(max-width:680px){
+ .veil .agentGrid .loom{padding:10px 4px}
+ .loom .proofDetails{max-height:28svh}
+ .loom .proof .primary{width:60%}
+ .agentGrid .loom form{position:sticky;bottom:0;background:white;z-index:3}
+}
+.loom .modes{border-top:1px solid #ddd;padding:10px 0}
+.loom .chat{min-height:110px}
+.loom .row b{overflow-wrap:anywhere;max-width:220px}
+.loom select{max-width:155px}
+.agentGrid .agentProof h2{margin:8px 0}
+header small{white-space:nowrap}
+header button{white-space:nowrap}
+header:has(input){gap:7px;padding-inline:16px}
+header:has(input) button{padding-inline:10px}
+
+.agentCanvas{position:relative;aspect-ratio:1;width:min(100%,276px);height:auto;margin-inline:auto}
+.agentCanvas .litView{inset:0}
+.agentCanvas svg{display:block}
+.chat .modelReply{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.chat .modelReply button{display:inline-flex;align-items:center;gap:7px;margin-right:7px;font-size:13px}
+.modelReply button span{width:21px;height:21px;border:1px solid #0001;border-radius:50%}
+.modelReply details{font-size:13px;color:#665c50}
+.modelReply summary{cursor:pointer}
+
+.garmentBar{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.garmentBar button,.garmentPrompts button{background:#edf1eb;color:#28483b}
+.garmentBar button{flex-shrink:0;font-weight:600}
+.garmentBar button[aria-pressed=true]{background:#234c40;color:#fff}
+.garmentPrompts button{line-height:1.6}
+.loom:has(.runwayProof) .chat{flex:0;min-height:0}
+.loom:has(.runwayProof)>.row{display:none}
+.loom:has(.runwayProof) .proof{margin-top:0;padding:12px 16px}
+.loom .runwayProof{display:flex;gap:16px;align-items:center}
+.loom .runwayProof .runwayImage{padding:0;flex-shrink:0;cursor:zoom-in}
+.loom .runwayImage img{display:block;width:154px;height:auto;border-radius:5px}
+.loom .runwayProof a{color:#265045;text-decoration:underline;text-underline-offset:3px}
+.loom .runwayProof div,.loom .runwayProof p{font-size:14px;line-height:1.55}
+.loom .runwayProof.expanded{display:block}
+.loom .runwayProof.expanded .runwayImage{cursor:zoom-out;width:100%}
+.loom .runwayProof.expanded img{width:min(480px,100%);margin:auto}
+@media(max-width:650px){.loom .runwayProof{gap:8px}.loom .runwayImage img{width:124px}}
+
+.loom .modelDock{border:0;background:#f2f4ef;border-radius:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px;min-width:0}
+.loom .modelDock select,.loom .modelDock input:not([type=checkbox]){max-width:100%;border:1px solid #cfdbd3;border-radius:6px;background:white;padding:7px;color:#27453d}
+.loom .modelDock label,.loom .modelDock small{font-size:13px;line-height:1.5}
+.loom .modelDock button{background:white;text-align:left;color:#275848;white-space:normal}
+.loom:has(.modelDock) .chat{min-height:0}
+@media(max-width:680px){.garmentBar{flex-wrap:wrap}}
+
+.agentProof .layerReadout{margin:12px 0;padding:10px;background:#f1f5f2;text-align:left;border-radius:7px}
+.layerReadout summary{cursor:pointer}
+.layerReadout small{display:block;margin:8px 0}
+.layerReadout button span{display:inline-block;vertical-align:middle;width:13px;height:13px;border:1px solid #0003;border-radius:50%;margin-right:6px}
+
+.hero article>button.launchLook{background:transparent;box-shadow:none;color:#493a2e;border:1px solid #8d7f72;letter-spacing:.05em;animation:none;margin-left:12px}
+.hero article>button.launchLook:hover{background:#ffffffad}
+.lookActions{display:flex;gap:6px;flex-wrap:wrap}
+.loom .lookActions button,.loom .localLook{color:#275343;background:#edf3ef;padding:5px 9px;font-size:13px;border-radius:5px}
+.draftFitting{height:calc(100% - 66px);max-height:calc(96dvh - 66px);overflow:auto;padding:10px 4vw 24px;min-width:0}
+.draftFitting>.row{position:sticky;top:-10px;background:white;padding-block:10px;gap:16px;justify-content:flex-start;z-index:3}
+@media(max-width:760px){
+ .hero article>button.launchLook{width:auto;min-width:0;padding-inline:14px;margin:8px 0 0}
+ .draftFitting{padding-inline:12px}
+ .draftFitting>.row{font-size:12px;gap:10px}
+ .draftFitting>.row button{white-space:nowrap}
+}
+
+.lookStudy{height:calc(100% - 68px);overflow:auto;text-align:center;background:#f6f5f2;padding:12px 10px 24px}
+.lookStudy>div{display:flex;justify-content:center;align-items:center;gap:26px;margin-bottom:12px}
+.lookStudy a{color:#275343}
+.lookStudy img{display:block;max-width:100%;max-height:calc(100dvh - 235px);margin:auto}
+.lookStudy p{margin:10px auto}
+.agentGrid .loom:has(.lookSwitch) .chat:empty{display:none}
+.agentGrid .loom:has(.lookSwitch) .proofDetails{max-height:166px}
+.agentGrid .loom:has(.lookSwitch) .chat:not(:empty){min-height:0;flex:0 0 auto;max-height:90px}
+@media(min-width:1101px){
+ .veil .agentPage{height:var(--workspace-height,780px)}
+ .veil .agentPage .agentGrid{height:calc(var(--workspace-height,780px) - 68px)}
+ .agentPage:has(.lookSwitch) .agentProof .agentCanvas{width:100%}
+}
+@media(max-width:1100px){
+ .agentGrid .loom:has(.lookSwitch) .proofDetails{max-height:95px}
+ .loom .proof>.agentCanvas{width:min(100%,214px);margin:5px auto}
+ .loom .proof>.agentCanvas img{width:100%;height:100%}
+ .loom .lookSwitch small{display:none}
+}

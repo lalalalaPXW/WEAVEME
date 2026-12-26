@@ -1,0 +1,20 @@
+.dual .skirtEdit{border:1px solid #c6d8d2;border-radius:7px;margin:10px 0;background:#fff;padding:10px}
+.dual .skirtEdit summary{font-weight:650;color:#145247;cursor:pointer}
+.dual .skirtEdit fieldset{border:0;min-width:0;padding:0;margin:0;display:block}
+.dual .skirtEdit .skirtRow{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.dual .skirtEdit .skirtRow button{margin:0;flex:1 0 auto;width:auto;font-size:13px;padding:7px 6px}
+.dual .skirtEdit button[aria-pressed=true]{color:white;background:#16675b}
+.dual .skirtEdit svg{display:block;width:100%;height:auto;cursor:crosshair;user-select:none}
+.dual .skirtEdit label{display:block;font-size:13px;margin:6px 0}
+.dual .skirtEdit input[type=range]{width:100%;display:block;accent-color:#16675b;margin:3px 0;height:21px}
+.dual .skirtEdit p{font-size:12px;line-height:1.55;color:#556561;margin:7px 0}
+.dual .skirtEdit [role=alert]{color:#962c20}
+
+.dual .skirtEdit .skirtActions{background:white;margin:6px 0 0;padding:4px 0}
+.dual .skirtEdit .skirtActions .primary{background:#17564f;color:white}
+@media(min-width:1101px){
+ body:has(main>.dual .skirtEdit[open]){height:var(--workspace-height,780px)}
+ main:has(>.dual .skirtEdit[open]){height:calc(var(--workspace-height,780px) - 68px)}
+ .dual:has(.skirtEdit[open]) .orbit>canvas{align-self:center}
+ .dual .skirtEdit .skirtActions{position:sticky;bottom:0;z-index:1}
+}

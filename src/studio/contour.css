@@ -1,0 +1,13 @@
+.contourBench .lap{grid-template-columns:1.1fr 1fr .9fr}
+.contourBench .cutStarts button[aria-pressed=true]{background:#185852;color:white}
+.contourBench circle[data-handle]{cursor:grab}
+.contourBench .cutStarts button{min-width:31px;min-height:32px}
+.contourBench .lap small{display:block;color:#645e58;font-size:13px}
+@media(max-width:900px){
+ .contourBench .lap section:first-child{display:grid;grid-template-columns:48% 1fr;grid-template-rows:auto 1fr;gap:0 12px}
+ .contourBench .lap section:first-child .proofSurface{grid-area:1/1/3/2}
+ .contourBench .lap section:first-child p{font-size:13px;margin:0}
+ .contourBench .lap section>svg{display:block;max-height:38vh;margin:auto}
+ .contourBench .lap .proofSurface .boardTools button{font-size:10px;padding:3px}
+ .contourBench .lap .proofSurface .boardTools small{font-size:10px}
+}

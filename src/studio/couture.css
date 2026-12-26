@@ -1,0 +1,29 @@
+.veil .room:has(.couture){width:min(1340px,97vw);max-height:96dvh}
+.couture{display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:22px;color:#2a3533;margin-top:14px}
+.coutureBoard{border-radius:16px;display:flex;flex-direction:column;min-height:550px;background:#eeede8;padding:14px 18px}
+.coutureBoard>div:first-child,.coutureActions,.coutureColors,.coutureTitle,.coutureOptions label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.coutureBoard>div:first-child span,.coutureTitle b{margin-right:auto}
+.coutureStage{display:flex;align-items:center;justify-content:center;flex:1;gap:10px;min-width:0}
+.coutureStage>svg,.coutureStage>div{min-width:0;max-width:100%;flex:1 1 0}
+.coutureStage svg{width:100%;height:auto;max-height:62vh}
+.coutureStage .runwayImage{display:block;width:100%;padding:0;cursor:zoom-in;background:none;border:0}
+.coutureStage img{display:block;max-width:100%;max-height:52vh;object-fit:contain;margin:auto;border-radius:12px}
+.coutureStage .expanded .runwayImage{cursor:zoom-out}
+.coutureStage .expanded img{max-height:61vh}
+.coutureStage:has(.expanded)>:not(.expanded){display:none}
+.coutureStage .runwayProof{font-size:13px;line-height:1.5}
+.coutureStage .runwayProof a{color:#27574d}
+.coutureActions{justify-content:center}
+.coutureOptions{max-height:calc(94dvh - 114px);overflow:auto;padding:0 10px 14px 0}
+.coutureTitle{padding-bottom:10px;border-bottom:1px solid #d9dad5}
+.coutureField{display:grid;grid-template-columns:42px 1fr;align-items:baseline;margin:10px 0}
+.coutureField>div{display:flex;flex-wrap:wrap;gap:4px}
+.couture .coutureField button,.couture .coutureColors button{padding:7px;font-size:13px}
+.couture button[aria-pressed=true]{color:white;background:#294f49;border-color:#294f49}
+.coutureOptions input{accent-color:#294f49}
+.coutureOptions label{font-size:13px;margin:7px 0}
+.coutureOptions input[type=range]{flex:1}
+.coutureColors input[type=color]{width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer}
+.coutureOptions>button.primary{width:100%}
+.coutureOptions p,.coutureStage p{font-size:13px;margin:7px 0;line-height:1.6}
+@media(max-width:910px){.couture{display:block}.coutureBoard{min-height:0;margin-bottom:16px}.coutureOptions{max-height:none}.coutureStage{min-height:260px}.coutureStage:has(.runwayProof)>:not(.runwayProof){display:none}.coutureActions{margin-top:10px}.coutureField{grid-template-columns:36px 1fr}.coutureColors{gap:5px}}

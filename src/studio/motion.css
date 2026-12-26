@@ -1,0 +1,74 @@
+.veil:has(.motionRoom){position:fixed}
+.veil section.room:has(.motionRoom){width:min(1150px,97vw);max-height:96dvh;padding:10px 22px 18px}
+.motionEars{min-width:0;margin:12px 0;padding:9px;border:1px solid #b9cfc7;border-radius:8px}
+.motionEars select{max-width:100%;width:100%;padding:6px;background:#fff;border:1px solid #b9cfc7;border-radius:6px}
+.motionEars legend{color:#225445;font-weight:600;padding:0 5px}
+.motionRoom{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(345px,1fr);gap:22px;align-items:start;line-height:1.5;color:#293a36;letter-spacing:0}
+.motionViewer,.motionControls{min-width:0}
+.motionBar,.motionHeading{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.motionRoom :is(button,select),.motionFile{font-size:13px;line-height:1.35;min-height:34px;border-radius:7px;border:1px solid #d7dfda;background:#fff;color:#233e36;padding:7px 10px;cursor:pointer;margin:0}
+.motionRoom button:hover,.motionRoom select:hover{background:#eaf2ec}
+.motionRoom button[aria-pressed=true],.motionFile{background:#21564c;border-color:#21564c;color:white}
+.motionFile{display:inline-flex;position:relative;align-items:center;overflow:hidden}
+.motionFile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.motionFile:focus-within{outline:2px solid #b88845}
+.motionFrame{position:relative;background:#e9ede9;border-radius:14px;overflow:hidden;height:clamp(335px,57dvh,620px);display:grid;place-items:center}
+.motionFrame canvas{display:block;width:100%;height:100%;object-fit:contain;min-height:0;max-height:inherit;background:none}
+.motionHint{position:absolute;text-align:center;padding:16px}
+.motionHint b{font-size:clamp(18px,2vw,25px);font-weight:550}
+.motionHint p{font-size:14px;color:#516b62}
+.motionFrame span{position:absolute;top:12px;left:12px;padding:4px 12px;background:#132b23d6;color:#fff;border-radius:30px;font-size:14px}
+.motionFrame span:last-child{left:auto;right:12px}
+.motionRoom .motionStatus{font-size:13px;margin-top:7px;color:#356357}
+.motionControls h3{font-size:19px;margin:6px 0 12px}
+.motionRoom fieldset{border:none;padding:0;margin:0;min-width:0}
+.motionRoom fieldset button{display:inline-block;width:auto}
+.motionRoom fieldset:disabled{opacity:.6}
+.motionCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.motionCards button{display:flex;align-items:center;gap:10px;min-width:0;min-height:51px}
+.motionCards span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.motionCards b{font-size:21px}
+.motionHeading{justify-content:space-between;font-size:15px;font-weight:bold;border-top:1px solid #d9dedb;padding-top:12px;margin-top:14px}
+.motionRange{display:grid;grid-template-columns:68px minmax(60px,1fr) 46px;align-items:center;gap:10px;font-size:13px;min-height:34px;font-variant-numeric:tabular-nums}
+.motionRoom input[type=range]{min-width:0;accent-color:#21564c;width:100%;flex:1 1 90px;padding:0}
+.motionRoom small,.motionRoom details{font-size:12px;color:#566864;display:block;margin:8px 0}
+.motionLining,.motionLining label{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
+.motionLining input[type=checkbox]{accent-color:#21564c;width:16px;height:16px;margin:0}
+.motionLining input[type=color]{width:36px;height:24px;border:none;background:none;padding:0}
+.motionRoom summary{cursor:pointer;color:#21564c}
+.motionRoom [role=alert]{font-size:13px;color:#9d3518;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .veil section.room:has(.motionRoom){padding:5px 10px 14px}
+ .motionRoom{grid-template-columns:minmax(0,1fr);gap:6px}
+ .motionFrame{height:clamp(220px,42dvh,460px)}
+ .motionBar{gap:4px}
+ .motionRoom :is(button,select),.motionFile{font-size:12px;padding:6px}
+ .motionControls h3{display:none}
+ .motionViewer{position:sticky;top:0;z-index:1;background:#fff}
+}
+@media(max-height:700px){.motionViewer{position:static}}
+
+.motionRoom [hidden]{display:none!important}
+.motionRoom button.freezeLaunch{background:#21564c;color:#fff}
+.motionRoom .freezeBox{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);gap:22px;padding-block:10px}
+.freezeStage{display:grid;overflow:hidden;background:#eeeee9;border-radius:12px;min-height:0;height:clamp(330px,73dvh,800px);grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.motionRoom .freezeStage canvas{grid-area:1/1;width:100%;height:100%;object-fit:contain;background:none}
+.freezeTools{min-width:0;overflow-wrap:anywhere;align-self:center}
+.freezeTools h3{font-size:25px;margin:20px 0 0}
+.freezeTools p{font-size:14px}
+.freezeTools .motionBar{margin:16px 0}
+@media(max-width:800px){
+ .motionRoom .freezeBox{display:block}
+ .freezeStage{height:43dvh;margin-bottom:8px}
+ .freezeTools h3{display:inline;margin-left:16px;font-size:18px}
+ .freezeTools p,.freezeTools .motionBar{margin:8px 0}
+}
+
+.clipSheet{position:relative;margin:auto;width:100%}
+.clipSheet canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.clipSheet b{position:absolute;transform:translate(-50%,-50%);color:white;pointer-events:none;font:700 13px/16px sans-serif;text-align:center;width:16px;border-radius:50%;box-shadow:0 0 0 2px white}
+.clipStrip{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px 0}
+.motionRoom .clipStrip button{min-width:34px;padding:6px}
+.motionRoom .motionLining{gap:6px 16px;margin:8px 0}
+.motionFrame .motionDwell{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 16px;background:#11392dea;color:white;border-radius:40px;white-space:nowrap}
+.motionDwell progress{accent-color:#ace8ac;width:100px}

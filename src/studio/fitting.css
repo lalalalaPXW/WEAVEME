@@ -1,0 +1,82 @@
+.wearMirror{width:100%;text-align:center}
+.wearFrames{display:flex;justify-content:center;align-items:center;gap:4px}
+.orbit .wearFrames :is(canvas,video){width:100%;min-width:0;flex:1;object-fit:contain;height:min(425px,52vh)}
+
+.orbit .wearMirror button{margin:4px;padding:8px;font-size:14px}
+.fitTools{max-height:590px;overflow:auto;min-width:0}
+.fitTools .rack{border-block:1px solid #e7e4de;padding:11px 0;margin-top:10px}
+.fitTools .rack small{display:block;text-align:left;line-height:1.55;color:#716d66}
+.fitTools .rack button{padding:8px 10px;margin:4px 5px 4px 0;font-size:13px;background:#f4f3ef}
+.fitTools .rack [aria-pressed=true],.fitTools .rack .primary{background:#242426;color:white}
+.fitTools .rack [aria-label^="试穿色"]{width:29px;height:29px;border-radius:50%}
+.fitTools .rack [aria-label^="试穿色"][aria-pressed=true]{outline:1px solid #222;outline-offset:2px}
+.itemDrop{border:1px dashed #c8c4bf;padding:8px;margin-top:8px;border-radius:8px}
+.fitTools .itemDrop label{display:block;cursor:pointer;position:relative;background:#eeede9;padding:8px 6px;text-align:center;border-radius:5px;margin:6px 0}
+.fitTools .itemDrop select{width:48%;font-size:13px;padding:6px}
+.fitTools .itemDrop input[type=file]{cursor:pointer;position:absolute;inset:0;opacity:0;width:100%;margin:0}
+.fitTools .itemDrop button[aria-label]{padding:2px}
+.itemDrop img{width:42px;height:42px;background:white;display:block}
+.fitTools .remoteOptions{margin-top:12px;font-size:13px}
+.fitTools .remoteOptions img{display:block;width:108px;max-height:125px;object-fit:contain;background:#f4f3ef}
+.fitTools .remoteOptions input{margin:6px 0;max-width:100%}
+.fitTools .remoteOptions label{display:block;line-height:1.6}
+.cloudView{max-width:100%;font-size:14px}.orbit .cloudView canvas{height:425px;max-width:100%;object-fit:contain}
+@media(max-width:1100px){
+ .orbit .fitTools{max-height:none;overflow:visible}
+ .orbit .fitStage .liveTry,.orbit .fitStage .cloudView{width:100%;height:auto;max-width:100%;overflow:visible}
+ .orbit .fitStage .liveTry canvas{flex:auto;max-width:100%}
+ .veil .orbit .fitStage:has(.liveTry,.cloudView){aspect-ratio:auto;display:block}
+}
+.fitStage{height:590px;display:grid;place-items:center;background:#f5f3ef;text-align:center}
+.fitStage video{width:590px;height:590px;object-fit:contain}
+.fitTools label{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:8px;font-size:14px}
+.fitTools label input{margin:14px 0}
+.fitTools p{line-height:1.7;font-size:14px}
+.fitTools small{text-align:right}
+.fitTools button{padding:9px 12px}.liveTry canvas{width:590px;height:480px;object-fit:contain;cursor:default}.liveTry>div:last-child{display:flex;align-items:center;justify-content:center;gap:12px}.liveTry label{display:flex;align-items:center;gap:6px}.liveTry input{width:100px}.liveTry [role=status]{font-size:14px;margin-top:5px}
+.orbit .liveTry canvas{display:block;height:470px;cursor:default}.orbit .liveTry input{margin:14px 0}
+
+.orbit .liveTry label{white-space:nowrap}.orbit .liveTry input{width:92px}
+
+.orbit .liveTry>div:last-child{gap:5px}
+.orbit .liveTry button{font-size:13px;padding:7px;margin:2px}
+.orbit .liveTry input{width:72px}
+.orbit .liveTry canvas{height:455px}
+
+.orbit .liveTry>div:last-child{flex-wrap:wrap;gap:2px 9px;max-width:590px}
+.orbit .liveTry button{white-space:nowrap}
+.orbit .liveTry input{margin:6px 0}
+.orbit .liveTry canvas{height:420px}
+.orbit .liveTry .fingerTune{display:flex;align-items:center;justify-content:center;gap:1px 8px;flex-wrap:wrap;max-width:590px}
+.orbit .liveTry .fingerTune>span{line-height:16px}
+.orbit .liveTry .fingerTune select{max-width:105px}
+.orbit .liveTry .fingerTune label{margin:0;display:inline-flex;align-items:center}
+.orbit .liveTry .fingerTune button{width:auto}
+.orbit .liveTry .fitAssist{display:flex;align-items:center;justify-content:center;gap:6px;max-width:590px}
+.orbit .liveTry .fitAssist small{font-size:12px}
+.orbit .liveTry .alignPhoto{display:flex;gap:10px;align-items:center;justify-content:center}
+.orbit .fitStage .liveTry{display:flex;flex-direction:column;width:590px;height:590px;overflow:auto}
+.orbit .fitStage .liveTry canvas{flex:1 1 0;min-height:212px}
+.orbit .fitStage .liveTry>div{flex:none}
+.orbit .liveTry>div:last-child button{width:auto;margin:0;padding:7px 5px}
+.orbit .fitStage .liveTry>div:last-child{gap:2px 6px}
+.orbit .fitStage .liveTry>div:last-child label{font-size:13px;gap:3px}
+.orbit .fitStage .liveTry>div:last-child input{width:65px;margin:2px 0}
+.orbit .fitSplit{display:flex;align-items:center;justify-content:center;gap:4px 9px;font-size:13px;flex-wrap:wrap}
+.orbit .liveTry .fitSplit input{width:33%;margin:4px 0;accent-color:#196356}
+@media(max-width:1100px){
+ .veil .orbit .fitStage:has(.liveTry){width:100%!important;min-width:0;aspect-ratio:auto;grid-template-columns:minmax(0,1fr)}
+ .veil .orbit .fitStage .liveTry{width:100%;height:auto;max-height:none;overflow:visible;gap:6px;font-size:13px}
+ .veil .orbit .fitStage .liveTry canvas:not([hidden]){width:100%!important;height:clamp(220px,42svh,480px)!important;min-height:0;aspect-ratio:auto;object-fit:contain;flex:none}
+ .veil .orbit .fitStage .liveTry>div:last-child{max-width:100%;gap:6px;justify-content:center;padding:6px}
+ .orbit .fitStage .liveTry>div:last-child button{background:white;border:1px solid #e2ded7;border-radius:6px;padding:8px 10px}
+ .orbit .fitStage .liveTry>div:last-child button.sel{background:#242426;color:white}
+ .orbit .fitStage .liveTry>div:last-child label{display:inline-flex;align-items:center;gap:6px;min-height:34px}
+ .orbit .fitStage .liveTry>div:last-child input{width:88px}
+ .orbit .liveTry .fitAssist,.orbit .liveTry .alignPhoto{flex-wrap:wrap}
+ .veil .orbit .fitStage:has(.liveTry) video{width:1px!important;height:1px!important}
+ .veil .orbit .fitTools{width:100%;min-width:0}
+ .veil .orbit .fitTools .rack{margin-top:4px}
+}
+.orbit>canvas+div{max-height:590px;overflow:auto}
+.orbit>canvas+div label input{margin:12px 0}

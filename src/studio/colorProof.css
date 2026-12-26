@@ -1,0 +1,14 @@
+.proofColors{margin:14px 0 20px;border-block:1px solid #e9e6e1;padding:14px 0;font-size:13px}
+.proofColors .pair{display:flex;gap:6px;margin-bottom:14px}
+.proofColors .pair button{flex:1;padding:3px 3px 7px;font-size:12px}
+.proofColors .pair span{display:block;height:66px;margin-bottom:8px;border:1px solid #0001;border-radius:4px}
+.proofColors .pair [aria-pressed=true]{outline:1px solid #29292b}
+.proofColors input:not([type]){width:94px;padding:7px;font:14px monospace}
+.proofColors input[type=color]{width:36px;height:34px;background:none;cursor:pointer}
+.proofColors small{font-size:12px}
+.proofColors .channels{margin:12px 0}
+.proofColors .channels label{display:grid;grid-template-columns:34px 1fr 49px;align-items:center;gap:6px;margin:0;min-height:32px}
+.proofColors .channels small{text-align:right}
+.proofColors p{font-size:13px;margin:10px 0 14px}
+.proofColors .row{gap:4px}
+.proofColors .row button{padding:10px 18px}

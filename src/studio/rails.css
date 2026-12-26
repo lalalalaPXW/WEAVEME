@@ -1,0 +1,55 @@
+.railBench .railCoords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.railBench .railCoords label{display:flex;align-items:center;gap:5px;font-size:13px}
+.railBench .railCoords input{min-width:0;width:100%;border:1px solid #d6d2cd;border-radius:6px;padding:6px}
+.profileTool svg{display:block;width:min(100%,220px);margin:auto;background:#f8f6f3;touch-action:none;border-radius:10px}
+.railBench .lap{grid-template-columns:1.2fr 1fr .94fr}
+.railBench .proofSurface,.railEmpty{aspect-ratio:1}
+.railEmpty{display:grid;place-items:center;padding:12px;color:#766c62;font-size:14px}
+.railBench .cutStarts button[aria-pressed=true]{color:#fff;background:#175853}
+.railBench .cutStarts button{min-height:32px;font-size:13px}
+.railBench .railRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.railBench .railRow button{padding:5px;font-size:13px}
+.railBench .lap small{color:#665e57;font-size:13px}
+.railBench summary{font-size:14px;cursor:pointer;padding:4px 0}
+.railBench circle{cursor:grab}
+.railBench footer{position:sticky;bottom:0;z-index:4}
+@media(min-height:690px){
+ .railBench .lap section:first-child{position:sticky;top:0;align-self:start;background:white;z-index:3;padding-block:6px;border-bottom:1px solid #ebe8e4}
+ dialog.railBench{scroll-padding-bottom:112px}
+}
+@media(max-width:900px) and (min-height:690px){
+ dialog.railBench{scroll-padding-top:245px}
+ .railBench .lap section:first-child p{display:none}
+ .railBench .lap section:first-child .cutStarts h3{width:auto}
+}
+.railBench .railPicker{display:none}
+@media(max-width:900px){
+ .railBench .lap .railList{display:none}
+ .railBench .lap .railPicker{display:block;width:100%;min-width:0;font-size:13px}
+ .railBench .railPicker select{display:block;width:100%;max-width:100%;padding:7px 2px;font-size:13px}
+ .railBench .lap section:first-child .cutStarts h3{width:100%}
+ .railBench .lap section:first-child .cutStarts button{padding:5px}
+ .railBench .lap section:first-child .cutStarts{gap:4px;margin:0 0 6px}
+ .railBench .lap section:first-child{display:grid;grid-template-columns:52% 1fr;gap:0 10px;align-items:start}
+ .railBench .proofSurface{grid-area:1/1/4/2}
+ .railBench .lap section:first-child p,.railBench .lap section:first-child h3{font-size:13px;margin:0 0 6px}
+ .railBench .lap section>svg{max-height:32vh}
+ .railBench .lap .proofSurface{margin-bottom:28px;overflow:visible}
+ .railBench .lap .proofSurface .boardTools{bottom:-25px}
+ .railBench .lap .proofSurface .boardTools button{font-size:10px;padding:3px}
+ .railBench .lap .proofSurface .boardTools small{font-size:10px}
+ .railBench .lap .cutStarts button{min-height:36px}
+}
+
+.railBench .railBridge{margin-block:9px;padding:10px;background:#f3f0e9;border-radius:6px;min-width:0}
+.railBridge summary{font-weight:bold;cursor:pointer;color:#204f45}
+.railBench .railBridge label{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-block:7px}
+.railBridge select,.railBridge input{max-width:70%;min-width:0}
+
+.railBench .proofSurface[data-dark=true]{background:radial-gradient(ellipse at 50% 34%,#405263,#1c2c3a 90%)}
+.railBench .proofSurface[data-dark=true] svg:not(.litEdit){filter:drop-shadow(0 1px 1px #0b12284d)}
+.railBench .focusWire{display:none}
+.railBench section:has(.proofSurface canvas[data-ready=error]) .focusWire{display:inline-flex}
+@media(min-width:901px){
+ .railBench .proofSurface[data-dark=true] .boardTools small{color:#fff}
+}

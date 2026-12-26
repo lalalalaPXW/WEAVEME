@@ -1,0 +1,34 @@
+/// <reference types="vite/client" />
+export const staticSite=import.meta.env.VITE_STATIC===true
+export const guest=import.meta.env.MODE==='demo'
+// The guest's explicit build action can open the full editor. Keep only
+// the one request and never put it in the URL, project or browser storage.
+let pending:{id:string,q:string}|undefined
+export function stageGarment(id:string,q:string){pending={id,q}}
+export function takeGarment(id:string){
+ if(pending?.id!==id)return
+ const text=pending.q
+ pending=undefined
+ return text
+}
+export const inferenceHost=guest?'本站 AI 服务器':'本机'
+type Task='live-token'|'advice'|'voice'|'segment'|'extract-pbr'|'reconstruct-3d'|'try-on'
+
+export async function inference(task:Task,init:RequestInit){
+ if(staticSite)throw Error('此功能需要推理服务。在线试玩支持本机起稿、试配和动态试衣。')
+ if(!guest)return fetch('http://127.0.0.1:7834/'+task,init)
+ const headers=new Headers(init.headers)
+ headers.set('X-Weaveme-Consent','user_consent_upload=true')
+ let response:Response
+ try{
+  response=await fetch('./ai/'+task,{...init,headers,credentials:task==='live-token'?'same-origin':'omit',redirect:'error',cache:'no-store'})
+ }catch(e){
+  if(init.signal?.aborted)throw e
+  throw Error('无法连接本站 AI 服务，请稍后再试。')
+ }
+ if(!response.ok){
+  const errors:Record<number,string>={403:'本次请求未获允许，请从本站页面发起。',409:'模型正在处理其他请求，请稍后再试。',413:'素材过大，请缩小后重试。',422:'模型未能处理这份输入，请更换内容。',429:'请求较多，请稍后再试。',504:'推理超时，请稍后再试。'}
+  throw Error(errors[response.status]??'本站暂未提供此模型，请试用其他工具。')
+ }
+ return response
+}

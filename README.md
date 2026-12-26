@@ -1,39 +1,76 @@
-# 织我 · WEAVEME
+<div align="center">
 
-**[打开在线设计工作室 →](https://lalalalapxw.github.io/WEAVEME/)**
+# WEAVEME · 织我
 
-在浏览器里设计一件衣服和一对耳坠。无需登录，桌面和手机都能打开。首次进入工作台要加载首饰和三维组件。
+**从一句话到一套能继续编辑的衣服与首饰**
 
-## 试做第一套作品
+[在线使用](https://lalalalapxw.github.io/WEAVEME/)　·　[下载免安装版 ZIP](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip)　·　[下载完整源码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip)　·　[全部版本](https://github.com/lalalalaPXW/WEAVEME/releases)
 
-1. 选「拼色短袖」或「连衣裙」，点「试做衣饰套装」。
-2. 切换「看服装」和「看耳坠」，查看双侧披肩、混纱穗和双链耳坠。
-3. 输入「右侧披肩流苏改成酒红色；路径4连接杆半径0.85」，点「追加预览」。满意后点「确认提交」。
-4. 继续在「版型 → 手动立裁」或「首饰 → 自由结构」修改。用「导出 → 导出工程」保存可编辑的 `.weaveme` 文件。
+<img src="public/photos/0.png" alt="双肩混纱穗长衣" width="30%"> <img src="public/photos/1.png" alt="翡翠绿水滴戒指" width="30%"> <img src="public/photos/2.png" alt="冰蓝单袖设计" width="30%">
 
-也可以试试「圆石戒指 → 小梭起稿」，输入「日落海岸」再点「仅本机试配」。支持对比原色、微调和一次撤销。
+上图是 Blender 设计样例。在线画布与试穿使用浏览器实时预览。
 
-## 在线版说明
+</div>
 
-- GitHub Pages 版使用浏览器端规则起稿和配色。服务器大模型、云端重建、云端试穿和 Blender 渲染服务未在此站启用。需要这些服务的工具会提示不可用。
-- 试穿可自行选择图片、视频或授权相机。常规试穿在浏览器内处理，设备不支持 WebGL 时提供二维预览。试穿结果和尺寸只作设计参考。
-- 作品保存在当前浏览器，切换设备或清理站点数据前请先下载。配色链接只包括款式与颜色。
-- 此仓库为公开访客端，包含前端源码、必要的运行资源、构建脚本和静态站点。内部工作区、账户数据、用户工程、云服务凭据和服务器模型均不在公开版内。
+## 直接使用
 
-## 本地构建
+| 入口 | 打开方式 |
+| --- | --- |
+| [网页版](https://lalalalapxw.github.io/WEAVEME/) | 直接打开，支持手机与电脑，无需登录 |
+| [免安装工作室](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip) | 解压 ZIP，双击 **WEAVEME.html**。无需安装 Node.js 或 Python。推荐桌面 Edge 或 Chrome |
+| [源代码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip) | 含设计工作室、访客前端、本地同步服务、AI 与 Blender 接口、测试和打包工具。下方有运行步骤 |
 
-使用 Node.js 22.12+ 或 24 和 npm。仓库中 `docs/` 是可直接托管的静态目录，保留相对路径即可部署在子目录下。
+**第一次试用**　点「试做衣饰套装」，切换「看服装」和「看耳坠」。接着输入下面这句话，点「追加预览」。
+
+> 右侧披肩流苏改成酒红色；路径4连接杆半径0.85
+
+点「确认提交」把衣服和耳坠一起写进工程。可以一次撤销，或进入「版型 → 手动立裁」调整披肩，再去首饰工坊编辑链条。关闭页面前用「导出 → 导出工程」下载可编辑的 `.weaveme` 文件。
+
+[雾织披肩工程](deliverables/雾织套装/雾织披肩.weaveme) · [绛穗右披工程](deliverables/雾织套装/绛穗右披.weaveme) · [免安装版使用说明](QUICKSTART.md)
+
+## 功能
+
+- **服装**　绘制轮廓、拆分裁片、拼装缝合、叠层、混纱穗、披肩、面料和配色。
+- **首饰**　绘制路径与截面，调整挂接端、连接杆、活动链节、戒圈和镶石。
+- **试穿**　用自己的照片、视频或主动授权的相机预览。设备不支持 WebGL 时可用二维预览。相机建议使用 HTTPS 页面。
+- **小梭**　浏览器可以按规则起稿和试配。Qwen3、照片生成与 Blender 渲染需要单独配置本机服务。公开试玩站未连接这些服务，也不提供账号同步。
+- **工程**　浏览器本地存储、导入导出、撤销重做和可选的本地工作区。模拟结果仅供设计参考，生产前需复核尺寸与工艺。
+
+## 克隆并运行
+
+使用 Node.js 24 和 npm。以下命令打开完整设计工作室。
 
 ```sh
+git clone https://github.com/lalalalaPXW/WEAVEME.git
+cd WEAVEME
 npm ci
-npm run build
-npm run preview
+npm run dev -- --host 127.0.0.1 --open
 ```
 
-`npm run build:server` 构建供兼容的同源推理服务使用的访客前端。仅部署静态网站时请使用默认构建。
+| 用途 | 命令 |
+| --- | --- |
+| 构建工作室并启动本地同步服务 | `npm run build` 然后 `npm run serve`，打开 http://127.0.0.1:7835/ |
+| 构建单文件工作室 | `npm run offline`，产物为 `deliverables/WEAVEME-工作室-v5.html` |
+| 生成免安装 ZIP | `npm run portable`，另需 Python 3.11+ |
+| 构建静态试玩站 | `npm run build:pages`，只发布 `docs/` 目录。可用 `npm run preview` 检查 |
+| 构建带服务接口的访客版 | `npm run build:demo`，产物为 `dist-demo/`，使用 `python reconstruction/demo.py` 启动 |
+| 验证前端和工作区 | `npm run check` |
 
-## 来源与许可
+[开发与服务说明](DEVELOPMENT.md) · [工作区说明](server/PREVIEW.md) · [源码结构](#源码结构)
 
-[第三方软件说明](deliverables/第三方软件说明.txt) · [许可与署名](docs/notices/) · [首饰模型对应的 OBJ 源文件及转换脚本](deliverables/Jewelry-3D-configurator-source.zip)
+## 源码结构
 
-各上游组件和资源保留各自的许可及署名。仓库附有访客端 TypeScript 源码和锁定的依赖版本。
+| 目录 | 内容 |
+| --- | --- |
+| [src](src) | React 工作室、访客入口、设计引擎、数据结构和导入导出 |
+| [server](server) | 本机工作区、版本管理、访问控制和 SQLite 存储 |
+| [reconstruction](reconstruction) | Python 服务、模型适配、工具调用、图像处理与 Blender 渲染 |
+| [tests](tests) 和 [scripts](scripts) | 单元测试、交互回归、样例生成、构建和打包 |
+| [public](public) 和 [vendor](vendor) | 运行资源、浏览器视觉组件、上游适配与模型几何 |
+| [docs](docs) | 可直接托管的静态试玩站 |
+
+## 依赖与使用范围
+
+[第三方软件说明](deliverables/第三方软件说明.txt) · [许可证及署名](docs/notices/) · [首饰模型对应的 OBJ 源文件和转换脚本](deliverables/Jewelry-3D-configurator-source.zip)
+
+各上游组件及模型保留相应许可。个人工程、开发机照片、私有配置、数据库、第三方服务密钥、服务器推理权重和内部验收归档不随仓库分发。公开版封面使用项目生成的服装与首饰渲染，试穿使用你主动选择的素材。

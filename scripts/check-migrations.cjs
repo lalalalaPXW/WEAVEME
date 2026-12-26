@@ -1,0 +1,230 @@
+// Local Edge only. No external network or physical devices.
+const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url'),{unzipSync}=require('fflate')
+const extended=process.env.WEAVEME_LONG_CLIP==='1'
+const dir=process.env.WEAVEME_CLIP_REGRESSION==='1'?'.studio3/agent-fit/clip-regression/':extended?'deliverables/联合创作/':'deliverables/多项迁移/',file=pathToFileURL('deliverables/WEAVEME-工作室-v5.html').href
+;(async()=>{
+ fs.mkdirSync(dir,{recursive:true})
+ const b=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader','--enable-unsafe-webgpu']})
+ const p=await b.newPage({viewport:{width:1440,height:1000}})
+ const errors=[]
+ const click=(name,loc=p)=>loc.getByRole('button',{name,exact:true}).first().click()
+ const save=async (name,loc,tag)=>{
+  const [d]=await Promise.all([p.waitForEvent('download'),click(name,loc)])
+  await d.saveAs(dir+tag)
+ }
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url())
+  if(['file:','blob:','data:'].includes(u.protocol)||u.origin==='http://127.0.0.1:7834')return r.continue()
+  errors.push(u.origin);return r.abort()
+ })
+ p.setDefaultTimeout(45000)
+ async function start(){await p.goto(file);await click('开始创作')}
+ try{
+ if(!extended&&!process.env.SKIP_GPU){
+  await start()
+  await p.getByRole('button',{name:/立体$/}).first().click()
+  const lab=p.locator('.nedoLab')
+  await lab.locator('summary').click()
+  await click('运行同版对照',lab)
+  await lab.locator('canvas').waitFor({timeout:90000})
+  console.log('Solver',await lab.innerText())
+  assert.ok(await lab.getByRole('button',{name:'NeDO',exact:true}).isEnabled())
+  await save('导出此帧 OBJ',lab,'NeDO.obj')
+  const snapshot=async tag=>fs.writeFileSync(dir+tag+'.png',Buffer.from(await lab.locator('canvas').evaluate(c=>c.toDataURL().split(',')[1]),'base64'))
+  await snapshot('NeDO')
+  await click('XPBD',lab)
+  await save('导出此帧 OBJ',lab,'XPBD.obj')
+  await snapshot('XPBD')
+  const points=tag=>fs.readFileSync(dir+tag+'.obj','utf8').split('\n').filter(x=>x.startsWith('v ')).flatMap(x=>x.split(' ').slice(1).map(Number))
+  const x=points('NeDO'),y=points('XPBD')
+  assert.equal(x.length,y.length);assert.ok(x.every(Number.isFinite)&&x.length>300)
+  const mm=1000*Math.sqrt(x.reduce((a,v,i)=>a+(v-y[i])**2,0)/(x.length/3))
+  assert.ok(mm>.0001&&mm<300)
+  console.log('RMS mm',mm,'vertices',x.length/3)
+ }
+ if(!process.env.SKIP_VIDEO){
+  await start();await click('动态试衣')
+  const photo='data:image/png;base64,'+fs.readFileSync('public/photos/wear.png').toString('base64')
+  await p.evaluate(async ({src,extended})=>{
+   const f=document.createElement('canvas');f.width=384;f.height=480
+   const ctx=f.getContext('2d'),im=new Image();im.src=src;await im.decode()
+   const stream=f.captureStream(15),rec=new MediaRecorder(stream,{mimeType:'video/webm'})
+   const data=[],stopped=new Promise(resolve=>rec.onstop=resolve)
+   rec.ondataavailable=e=>data.push(e.data);rec.start()
+   for(let i=0;i<(extended?140:66);i++){
+    ctx.drawImage(im,-16+14*Math.sin(i*.125),-15,416,520)
+    await new Promise(r=>setTimeout(r,68))
+   }
+   rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop())
+   const t=new DataTransfer();t.items.add(new File(data,'test.webm',{type:'video/webm'}))
+   const input=document.querySelector('[aria-label="人物照片或视频"]')
+   input.files=t.files;input.dispatchEvent(new Event('change',{bubbles:true}))
+  },{src:photo,extended})
+  const limit=extended?24:12
+  if(extended)await p.getByLabel('短片采样帧数').selectOption('24')
+  await click('收集 '+limit+' 帧后暂停')
+  await p.waitForFunction(()=>document.querySelector('.motionFrame canvas')?.dataset.fit)
+  await p.waitForFunction(n=>document.querySelector('.motionFrame canvas')?.dataset.clip===String(n),limit,{timeout:120000});await click('修正视频遮挡')
+  const sheet=p.locator('.clipSheet canvas')
+  const dot=async (x,y)=>{
+   const r=await sheet.boundingBox()
+   await sheet.click({position:{x:r.width*x,y:r.height*y}})
+  }
+  await sheet.waitFor()
+  const n=await p.locator('.clipStrip button').count()
+  assert.equal(n,limit)
+  await dot(.5,.30);await click('排除 −');await dot(.5,.15);await dot(.5,.68)
+  await click('跳到第 '+n+' 帧');await click('选取 +');await dot(.5,.30)
+  const [res]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/track-video'),{timeout:250000}),click('向前后帧跟踪')])
+  assert.equal(res.status(),200)
+  await save('导出修正帧与遮罩',p,'视频校正.zip')
+  const zip=unzipSync(fs.readFileSync(dir+'视频校正.zip'))
+  assert.equal(Object.keys(zip).length,2*n)
+  const image=()=>sheet.evaluate(c=>c.toDataURL())
+  const corrected=await image()
+  await click('试穿');assert.ok(await image()!==corrected)
+  await click('遮罩')
+  assert.ok(await sheet.evaluate(c=>{
+   const ctx=c.getContext('2d')
+   const sample=y=>ctx.getImageData(192,y,1,1).data[0]
+   return sample(144)>192&&sample(72)<50&&sample(308)<50
+  }))
+  if(extended){
+   await p.locator('summary').filter({hasText:'逐帧修边'}).click()
+   await click('擦除')
+   const center=()=>sheet.evaluate(c=>c.getContext('2d').getImageData(192,144,1,1).data[0])
+   assert.ok(await center()>192)
+   await dot(.5,.3)
+   assert.ok(await center()<30)
+   await click('跳到第 1 帧')
+   assert.ok(await center()>192)
+   await click('撤回一笔');assert.ok(await center()>192)
+   await click('恢复一笔');assert.ok(await center()<30)
+   await click('撤回一笔');assert.ok(await center()>192)
+   await click('擦除')
+   console.log('Independent paint, undo and redo passed')
+  }
+  await p.screenshot({path:dir+'遮罩.png'})
+  await click('只在选区试穿')
+  const exposed=await image()
+  await p.screenshot({path:dir+'补边前.png'})
+  await click('补齐旧衣露边')
+  await p.waitForTimeout(200)
+  assert.ok(await image()!==exposed)
+  await p.screenshot({path:dir+'跟踪.png'})
+  await save('导出修正帧与遮罩',p,'视频补边.zip')
+  const filled=unzipSync(fs.readFileSync(dir+'视频补边.zip'))
+  fs.mkdirSync(dir+'逐帧',{recursive:true})
+  for(const [input,kind,label] of [[zip,'修正','试穿'],[filled,'修正','补边'],[filled,'遮罩','蒙版']]){
+   const pages=Object.keys(input).filter(k=>k.startsWith(kind+'/')&&k.endsWith('.png')).sort()
+   assert.equal(pages.length,n)
+   pages.forEach((k,i)=>fs.writeFileSync(dir+'逐帧/'+label+(i+1)+'.png',input[k]))
+  }
+  if(extended){
+   await save('导出无声 WebM',p,'试穿修正.webm')
+   const media=fs.readFileSync(dir+'试穿修正.webm')
+   assert(media.length>8000)
+   const decoded=await p.evaluate(async data=>{
+    const v=document.createElement('video')
+    v.muted=true
+    const ready=new Promise((ok,fail)=>{v.onended=ok;v.onerror=fail})
+    v.src='data:video/webm;base64,'+data
+    await v.play()
+    await ready
+    return [v.videoWidth,v.videoHeight,v.getVideoPlaybackQuality().totalVideoFrames]
+   },media.toString('base64'))
+   assert.equal(decoded[0],384);assert.equal(decoded[1],480);assert.ok(decoded[2]>=12)
+   console.log('WebM decoded',decoded,media.length)
+  }
+  console.log('SAM 2.1 video masks and output',n)
+  await click('返回试衣')
+ }
+ if(!extended&&!process.env.SKIP_TOOLS){
+  await start()
+  await p.getByRole('button',{name:/立体$/}).first().click()
+  const m=p.locator('.patternMachine')
+  await m.locator('summary').click()
+  await m.getByLabel('领饰').selectOption('lapel')
+  await m.getByLabel('左袖').selectOption('0')
+  await m.getByLabel('领型').selectOption('v')
+  await click('生成 GarmentCode 纸样',m)
+  await m.locator('svg').waitFor()
+  await save('保存原始纸样',m,'单袖翻领.json')
+  const raw=JSON.parse(fs.readFileSync(dir+'单袖翻领.json','utf8')).pattern
+  assert.ok(raw.stitches.some(s=>s[2]==='right_wrong'))
+  const keys=Object.keys(raw.panels)
+  assert.equal(keys.filter(k=>k.includes('collar')).length,4)
+  assert.equal(keys.filter(k=>k.includes('sleeve')).length,2)
+  await click('确认载入纸样',m)
+  await p.waitForTimeout(2400)
+  await p.screenshot({path:dir+'单袖翻领.png'})
+  const rev=async()=>Number((await p.locator('header').first().innerText()).match(/修订\s*(\d+)/)[1])
+  assert.equal(await rev(),1)
+  for(const [key,prompt] of [...process.env.WEAVEME_QWEN?[['Qwen3','用开源制版帮我设计一件酒红色翻领上衣，右侧长袖，左侧无袖，V 领']]:[],['FreeSewing','用 FreeSewing 设计深蓝 Simon 衬衫，自动配缝'],['GarmentCode','用 GarmentCode 做一件酒红色 V 领上衣，左侧无袖，翻领']]){
+   const before=await rev()
+   await p.getByTitle('小梭 · 打开设计智能体').first().click()
+   await p.getByLabel('对话与指令').fill(prompt)
+   await click('发送')
+   const proof=p.locator('.proofDetails')
+   await proof.waitFor({timeout:160000})
+   console.log(await proof.innerText())
+   assert.match(await proof.innerText(),new RegExp(key))
+   if(key==='Qwen3')assert.match(await proof.innerText(),/select_pattern[\s\S]*#721e37/)
+   await p.getByLabel('追加设计指令').fill('改成墨绿')
+   await click('追加预览')
+   await proof.getByText(/第 2 轮/).first().waitFor()
+   assert.match(await proof.innerText(),/#154742/)
+   await p.screenshot({path:dir+key+'.png'})
+   assert.equal(await rev(),before)
+   await click('确认提交')
+   if(await p.getByRole('dialog').isVisible())await click('关闭　×',p.getByRole('dialog'))
+   assert.equal(await rev(),before+1)
+   await click('↶ 撤销');await click('↷ 重做')
+   await click('导出')
+   await save('导出工程',p,key+'-墨绿.weaveme')
+   const sample=JSON.parse(Buffer.from(unzipSync(fs.readFileSync(dir+key+'-墨绿.weaveme'))['templates/template.json']).toString())
+   assert.ok(sample.stitches.length>0)
+   if(key!=='FreeSewing'){
+    const parts=sample.assembly.frames.map(f=>f.name)
+    assert.equal(parts.filter(k=>k.includes('collar')).length,4)
+    assert.equal(parts.filter(k=>k.includes('sleeve')).length,2)
+   }
+   if(await p.getByRole('dialog').isVisible())await click('关闭　×',p.getByRole('dialog'))
+  }
+  await start()
+  await p.getByRole('button',{name:/首饰$/}).first().click()
+  await click('＋ 可编辑戒圈');await click('戒圈联动镶嵌')
+  const r=p.locator('dialog.radialBench')
+  await r.getByLabel('主石色样').selectOption('EMERALD')
+  await r.getByLabel('联动主石切型').selectOption('水滴')
+  await r.locator('.gemReport summary').click()
+  await save('导出分石报告',r,'分石.json')
+  const report=JSON.parse(fs.readFileSync(dir+'分石.json','utf8'))
+  assert.equal(report.checked,36)
+  assert.equal(report.gems.reduce((n,g)=>n+g.qty,0),9)
+  await p.screenshot({path:dir+'分石.png'})
+  await r.getByText('戒臂开孔与 Blender 实体',{exact:true}).click()
+  await save('导出 Blender 戒臂工程',r,'镶位.zip')
+  const bundle=unzipSync(fs.readFileSync(dir+'镶位.zip'))
+  assert.deepEqual(JSON.parse(Buffer.from(bundle['gem-report.json']).toString()),report)
+  console.log('JewelCraft',report.gems.length,'groups',report.checked,'pairs')
+ }
+ if(!extended&&!process.env.SKIP_GPU){
+  await p.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined}))
+  await p.setViewportSize({width:390,height:844})
+  await start()
+  await p.getByRole('button',{name:/立体$/}).first().click()
+  const basic=p.locator('.nedoLab')
+  await basic.locator('summary').click()
+  await click('运行同版对照',basic)
+  await basic.locator('canvas').waitFor()
+  assert.ok(await basic.getByRole('button',{name:'NeDO',exact:true}).isDisabled())
+  assert.equal(await basic.getByRole('button',{name:'XPBD'}).getAttribute('aria-pressed'),'true')
+  console.log('Narrow view without WebGPU passed')
+ }
+ assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,10 +1,16 @@
 import {useEffect,useState,type CSSProperties} from 'react'
-import {photo,decode} from './media'
+import {photo} from './media'
+import chain from './samples/chain.jpg?url&inline'
+import quilt from './samples/quilt.jpg?url&inline'
+import dress from './samples/dress.jpg?url&inline'
+import cut from './samples/cut.jpg?url&inline'
+import hood from './samples/hood.jpg?url&inline'
+import solid from './samples/solid.jpg?url&inline'
+import shirt from './samples/shirt.jpg?url&inline'
+import sewn from './samples/sewn.jpg?url&inline'
 
-export const captions=[
- '林间跨步','船上的亚麻','乡村现场','摇滚舞台','旋舞织纹','阶梯剪裁','蓝色骑行','粉彩双人','舞步撞色','工装细节','银色舞步','街角酒红',
- '格纹街拍','风中靛蓝','针织与海风','雨中亮红','滑板街头','薄纱旋舞','通勤剪影','西部牛仔','森林日光','马背织纹','蓝调午后','雕塑白',
- '山野机能','摇滚现场','印花旋舞','乡村舞会','树下光影','海边奔跑','梅子色','粉彩网球','鲜绿印花','城市剪裁','锦缎身法','赛车皮革']
+const library=[chain,quilt,dress,cut,hood,solid,shirt,sewn]
+export const captions=['雾织披肩','水滴戒指','冰蓝单袖','弧形手镯','围合长衣','深蓝菱形戒指','卷穗长衣','斜襟长衣','湖蓝长链','绗缝衣身','收腰连衣裙','弧线剪裁','连帽上衣','菱形切口','基础上衣','双片缝合']
 export const archive=Array.from({length:captions.length},(_,i)=>i)
 export function shuffle(input:number[]){
  const out=[...input]
@@ -14,18 +20,10 @@ export function shuffle(input:number[]){
  }
  return out
 }
-function book(i:number){return i>=8&&i<=10?photo("fix"+(i-8)):photo('life'+Math.floor(i/12))}
-export async function lookImage(i:number){
- const img=await decode(book(i))
- if(i>=8&&i<=10)return book(i)
- const c=document.createElement('canvas'),w=img.width/4,h=img.height/3
- c.width=w-8;c.height=h-8
- c.getContext('2d')!.drawImage(img,i%4*w+4,Math.floor(i%12/4)*h+4,w-8,h-8,0,0,c.width,c.height)
- return c.toDataURL()
-}
+function book(i:number){return i<8?photo(i):library[i-8]}
+export async function lookImage(i:number){return book(i)}
 export function Tile({n}:{n:number}){
- if(n>=8&&n<=10)return <span className="cropLook" style={{backgroundImage:"url("+book(n)+")",backgroundSize:"cover",backgroundPosition:"center"}}/>
- return <span className="cropLook" style={{backgroundImage:'url('+book(n)+')',backgroundPosition:(n%4*100/3)+'% '+Math.floor(n%12/4)*50+'%'}}/>
+ return <span className="cropLook" style={{backgroundImage:'url('+book(n)+')',backgroundSize:'cover',backgroundPosition:'center'}}/>
 }
 // Coordinates in the left editorial panel. Each successive group opens a new area.
 const layout=[
@@ -37,7 +35,7 @@ const layout=[
 ]
 function arrange(){
  const pool=shuffle(archive)
- return layout.map(([x,y,size,angle],i)=>{
+ return layout.slice(0,pool.length).map(([x,y,size,angle],i)=>{
   const width=Math.round(size+Math.random()*12-6)
   return {n:pool[i],left:x-width/2+Math.random()*14-7,top:y-width*.52+Math.random()*14-7,
    width,height:Math.round(width*(.99+Math.random()*.09)),rotate:(angle+Math.random()*5-2.5)+'deg',

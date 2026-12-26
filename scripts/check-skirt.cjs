@@ -1,0 +1,160 @@
+// Edge, real offline workspace, no user files, no camera or external network.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {strFromU8,unzipSync}=require('fflate')
+const out='deliverables/自由裙摆/'
+const path=require('node:url').pathToFileURL('deliverables/WEAVEME-工作室-v5.html').href
+const model=process.env.WEAVEME_QWEN==='1'
+;(async()=>{
+ fs.mkdirSync(out,{recursive:true})
+ const browser=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader']})
+ const p=await browser.newPage({viewport:{width:1440,height:960},hasTouch:true})
+ const issues=[]
+ let requests=0
+ try{
+  p.setDefaultTimeout(16000)
+  p.on('pageerror',e=>issues.push(e.message))
+  await p.route('**/*',r=>{
+   const u=new URL(r.request().url())
+   if(['blob:','data:','file:'].includes(u.protocol))return r.continue()
+   if(model&&u.origin==='http://127.0.0.1:7834'&&u.pathname==='/advice'){
+    if(r.request().method()==='POST'){
+     assert.equal(r.request().postDataJSON().tool,'paper');requests++
+    }
+    return r.continue()
+   }
+   return r.abort()
+  })
+  await p.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw Error('disabled')}})
+  const click=(name,scope=p)=>scope.getByRole('button',{name,exact:true}).first().click()
+  const rev=async()=>Number((await p.locator('header').first().innerText()).match(/修订\s*(\d+)/)[1])
+  const shot=async name=>{await p.waitForTimeout(950);await p.screenshot({path:out+name+'.png'})}
+  const tab=async()=>p.getByRole('button',{name:/立体$/}).first().click()
+  const panel=p.locator('.skirtEdit'),drawing=panel.getByLabel('手绘裙摆')
+  const open=async()=>{
+   await panel.waitFor()
+   if(!await drawing.isVisible())await panel.locator('summary').click()
+   await drawing.waitFor()
+  }
+  const load=async file=>{
+   await p.goto(path);await p.reload();await click('开始创作')
+   await p.locator('input[accept=".weaveme"]').setInputFiles(file)
+   await p.waitForFunction(()=>Array.from(document.querySelectorAll('header input')).some(e=>e.value.includes('副本')))
+   await tab();await open()
+  }
+  const exportFile=async name=>{
+   await click('导出')
+   const dl=p.waitForEvent('download')
+   await click('导出工程')
+   const file=out+name+'.weaveme'
+   await (await dl).saveAs(file)
+   return JSON.parse(strFromU8(unzipSync(fs.readFileSync(file))['templates/template.json']))
+  }
+  if(!process.env.SKIP_MANUAL){
+   await p.goto(path);await click('开始创作');await tab()
+   const start=await rev()
+   await panel.locator('summary').click()
+   await click('试画连衣裙',panel);await drawing.waitFor()
+   await click('偏锋摆',panel)
+   await click('放弃试画',panel)
+   assert.equal(await rev(),start)
+   if(!await panel.getByText('试画半裙',{exact:true}).isVisible())await panel.locator('summary').click()
+   await click('试画半裙',panel);await drawing.waitFor()
+   await click('波浪摆',panel);await panel.getByLabel('右侧开衩').fill('41')
+   assert.equal(await rev(),start)
+   await shot('半裙试画')
+   await p.setViewportSize({width:390,height:844})
+   await drawing.scrollIntoViewIfNeeded()
+   const b=await drawing.boundingBox()
+   await p.touchscreen.tap(Math.round(b.x+b.width*.39),Math.round(b.y+b.height*.62))
+   await panel.getByText(/第 3 点提起/).waitFor()
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   await panel.evaluate(node=>node.scrollIntoView({block:'start'}))
+   await shot('窄屏试画')
+   await click('应用裙摆与开衩',panel)
+   assert.equal(await rev(),start+1)
+   await p.setViewportSize({width:1440,height:960})
+   await open()
+   assert.equal(await panel.getByLabel('右侧开衩').inputValue(),'41')
+   await shot('半裙')
+   const t=await exportFile('手绘半裙')
+   assert.deepEqual(t.sections.map(s=>s.length),[30,14])
+   assert.equal(t.stitches.length,4)
+   console.log('Manual start, cancel, 390-wide touch and one atomic skirt commit passed.')
+  }
+  if(!process.env.SKIP_OLD){
+   await load('deliverables/深度复用/一句纸样.weaveme')
+   const start=await rev()
+   await shot('原稿')
+   await click('双尖摆',panel)
+   await panel.getByLabel('左侧开衩').fill('38')
+   const box=await drawing.boundingBox()
+   await p.mouse.move(box.x+box.width*.387,box.y+box.height*.58)
+   await p.mouse.down()
+   await p.mouse.move(box.x+box.width*.5,box.y+box.height*.39,{steps:8})
+   await p.mouse.move(box.x+box.width*.624,box.y+box.height*.63,{steps:8})
+   await p.mouse.up()
+   await click('后片',panel);await click('波浪摆',panel)
+   await click('前片',panel)
+   await shot('手绘')
+   assert.equal(await rev(),start)
+   assert.equal(await panel.getByRole('alert').count(),0)
+   await click('应用裙摆与开衩',panel)
+   assert.equal(await rev(),start+1)
+   await click('↶ 撤销');await open()
+   assert.equal(await panel.getByLabel('左侧开衩').inputValue(),'0')
+   await click('↷ 重做');await open()
+   assert.equal(await panel.getByLabel('左侧开衩').inputValue(),'38')
+   await shot('成衣')
+   const t=await exportFile('不对称双尖裙')
+   assert.deepEqual(t.sections.slice(2).map(s=>s.length),[30,30])
+   assert.equal(t.stitches.length,14)
+   await load(out+'不对称双尖裙.weaveme')
+   assert.equal(await panel.getByLabel('左侧开衩').inputValue(),'38')
+   await panel.getByLabel('右侧开衩').fill('29')
+   await click('退一步',panel)
+   assert.equal(await panel.getByLabel('右侧开衩').inputValue(),'0')
+   await panel.getByLabel('左侧开衩').fill('0')
+   await click('应用裙摆与开衩',panel)
+   const closed=await exportFile('闭合侧缝')
+   assert.deepEqual(closed.sections.slice(2).map(s=>s.length),[29,29])
+   assert.equal(closed.stitches.length,14)
+   console.log('Old save, front stroke, back preset, preview, one commit, undo/redo, reopen and closing slit passed.')
+  }
+  if(!process.env.SKIP_AGENT){
+   await p.goto(path);await p.reload();await click('开始创作')
+   const start=await rev()
+   await p.getByTitle('小梭 · 打开设计智能体').first().click()
+   await p.getByLabel('对话与指令').fill('设计纸样，酒红色方领无袖连衣裙，前短后长，波浪裙摆，左侧开衩')
+   await click('发送')
+   const detail=p.locator('.proofDetails')
+   await detail.getByText(/波浪摆.*左侧开衩/).waitFor({timeout:model?175000:16000})
+   if(model)assert.match(await detail.innerText(),/Qwen3/)
+   assert.match(await detail.innerText(),/#721e37/)
+   console.log(await detail.innerText())
+   await p.getByLabel('追加设计指令').fill('换成右侧开衩，改成短袖')
+   await click('追加预览')
+   await detail.getByText(/短袖.*前短后长.*波浪摆.*右侧开衩/).waitFor()
+   await shot(model?'智能体':'本地规则')
+   assert.equal(await rev(),start)
+   await click('确认提交')
+   if(await p.getByRole('dialog').isVisible())await click('关闭　×',p.getByRole('dialog'))
+   assert.equal(await rev(),start+1)
+   await tab();await open()
+   assert.equal(await panel.getByLabel('左侧开衩').inputValue(),'0')
+   assert.equal(await panel.getByLabel('右侧开衩').inputValue(),'44')
+   await shot(model?'波浪裙':'离线裙')
+   const t=await exportFile(model?'酒红波浪裙':'规则波浪裙')
+   assert.deepEqual(t.sections.slice(2).map(s=>s.length),[30,30])
+   assert.equal(t.stitches.length,14)
+   assert.equal(requests,model?1:0)
+  }
+  assert.deepEqual(issues,[])
+  console.log('Passed. Local model requests',requests)
+ }catch(e){
+  await p.screenshot({path:'.studio3/deep/skirt-error.png'}).catch(()=>{})
+  console.error((await p.locator('body').innerText()).slice(-440))
+  throw e
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

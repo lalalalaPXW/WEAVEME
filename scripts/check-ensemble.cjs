@@ -1,0 +1,150 @@
+// Offline handoff drill. Uses only the built-in clothed sample. No network, camera or accounts.
+const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
+const {unzipSync,strFromU8}=require('fflate'),{pathToFileURL}=require('node:url')
+const out='.studio3/agent-fit/loom/'
+fs.mkdirSync(out,{recursive:true})
+const read=name=>{
+ const z=unzipSync(fs.readFileSync(out+name+'.weaveme'))
+ const project=JSON.parse(strFromU8(z['project.json']))
+ assert.deepEqual(project.assets,[])
+ return {...project,template:JSON.parse(strFromU8(z['templates/template.json']))}
+}
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader']})
+ const issues=[]
+ try{
+ for(const mobile of [false,true]){
+  if(process.env.ONLY_FLAT&&!mobile||process.env.ONLY_DESK&&mobile)continue
+  const p=await browser.newPage({viewport:{width:mobile?390:1440,height:mobile?844:920},serviceWorkers:'block'})
+  p.setDefaultTimeout(36000)
+  p.on('pageerror',e=>issues.push(e.message))
+  await p.route('**/*',r=>{
+   const u=new URL(r.request().url())
+   if(['file:','data:','blob:'].includes(u.protocol))return r.continue()
+   issues.push(u.origin+u.pathname);return r.abort()
+  })
+  await p.addInitScript(flat=>{
+   navigator.mediaDevices.getUserMedia=async()=>{throw Error('no camera')}
+   if(flat){
+    const orig=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(k,...args){return /webgl/.test(k)?null:orig.call(this,k,...args)}
+   }
+  },mobile)
+  const tag=mobile?'mobile':'wide'
+  const button=(name,node=p)=>node.getByRole('button',{name,exact:true}).first()
+  const click=(name,node)=>button(name,node).click()
+  const rev=async()=>+(await p.locator('header').first().innerText()).match(/修订\s*(\d+)/)[1]
+  const proof=p.locator('.proofDetails'),dialog=p.getByRole('dialog')
+  const shot=async name=>{await p.waitForTimeout(500);await p.screenshot({path:out+tag+'-'+name+'.png'})}
+  const save=async name=>{
+   await click('导出')
+   const dl=p.waitForEvent('download')
+   await click('导出工程')
+   await (await dl).saveAs(out+name+'.weaveme')
+   return read(name)
+  }
+  try{
+   await p.goto(pathToFileURL(process.argv[2]||'deliverables/WEAVEME-工作室-v5.html').href)
+   await shot('home')
+   const action=button(/^试做衣饰套装/)
+   const box=await action.boundingBox()
+   assert.ok(box&&box.height>=40&&box.y+box.height<(mobile?844:920))
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   if(mobile){
+    for(const width of [320,768,1100,390]){
+     await p.setViewportSize({width,height:844})
+     await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth+1)
+     assert((await action.boundingBox()).height>=40)
+    }
+    await p.locator('.wall button:not(.out)').first().waitFor()
+    await shot('collage')
+   }
+   await click(/^试做衣饰套装/)
+   await proof.getByText(/双侧披肩/).first().waitFor()
+   assert.match(await proof.innerText(),/18 个可编辑层/)
+   assert.match(await proof.innerText(),/16 条缝边/)
+   assert.match(await proof.innerText(),/9 条路径、10 根连接杆、2 条活动垂链/)
+   assert.equal(await rev(),0)
+   await shot('coat')
+   const art=await p.locator('.agentCanvas').boundingBox()
+   assert.ok(art&&art.y+art.height<=(mobile?844:920))
+   await click('首稿 Blender 图')
+   const study=p.locator('.lookStudy img')
+   await study.waitFor()
+   assert.deepEqual(await study.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[1000,1250])
+   await shot('study')
+   await click('返回预演')
+   assert.equal(await rev(),0)
+   await click('看耳坠')
+   await shot('ears')
+   await click('看服装')
+   await click('整套试穿')
+   await p.locator('.motionRoom').waitFor()
+   assert.equal(await rev(),0)
+   console.log(tag,'pre-commit room open without camera or sample uploads')
+   await click('返回改稿')
+   if(mobile){
+    await click('取消',dialog)
+    assert.equal(await rev(),0)
+    continue
+   }
+   await click('一起改穗色与连接杆')
+   await click('追加预览')
+   await proof.getByText(/第 2 轮/).waitFor()
+   assert.match(await proof.innerText(),/#721e37/)
+   await shot('change')
+   await p.getByLabel('追加设计指令').fill('拆开左侧缝；路径99原位倒转')
+   await click('追加预览')
+   await p.getByText(/套装第 2 步未完成/).first().waitFor()
+   assert.match(await proof.innerText(),/第 2 轮/)
+   assert.equal(await rev(),0)
+   await p.getByLabel('追加设计指令').fill('')
+   await click('退回上轮')
+   await proof.getByText(/第 1 轮/).waitFor()
+   await click('确认提交')
+   if(await dialog.isVisible())await click('关闭　×',dialog)
+   assert.equal(await rev(),1)
+   await click('↶ 撤销');await click('↷ 重做')
+   const sample=await save('ensemble')
+   assert.equal(sample.template.wrapEdges.length,16)
+   assert.equal(sample.drapes.length,18)
+   assert.equal(sample.parts.at(-1).rails[3].joinRadius,.65)
+   assert.equal(sample.parts.at(-1).rails.filter(r=>r.bendLimit===16).length,2)
+   assert.equal(sample.drapes.filter(l=>l.shawlEdge&&l.fringeStyle==='混纱穗').length,2)
+   await p.reload();await click('开始创作')
+   await p.locator('input[accept=".weaveme"]').setInputFiles(out+'ensemble.weaveme')
+   await p.getByText('已导入独立副本',{exact:true}).first().waitFor({state:'attached'})
+   const before=await rev()
+   await p.getByTitle('小梭 · 打开设计智能体').first().click()
+   await p.getByLabel('对话与指令').fill('右侧披肩流苏改成酒红色；路径4连接杆半径0.85')
+   await click('发送')
+   await proof.getByText(/服装和首饰一起改稿/).first().waitFor()
+   await click('确认提交')
+   if(await dialog.isVisible())await click('关闭　×',dialog)
+   assert.equal(await rev(),before+1)
+   await click('版型');await click('手动立裁')
+   const edit=p.locator('.couture')
+   await click('右侧披肩',edit)
+   await edit.getByLabel('披肩垂长').fill('215')
+   await click('偏右',edit)
+   await shot('manual')
+   await edit.locator('.coutureStage').screenshot({path:out+'manual.png'})
+   await click('应用立裁方案',edit)
+   const hand=await save('garnet')
+   assert.equal(hand.template.couture.shawlSide,'右')
+   assert.equal(hand.template.couture.shawlDrop,.215)
+   assert.equal(hand.template.wrapEdges.length,16)
+   assert.equal(hand.drapes.length,16)
+   const edge=hand.drapes.filter(l=>l.shawlEdge)
+   assert.equal(edge.length,1);assert.equal(edge[0].color,'#721e37')
+   assert(edge[0].nodes.every(([x])=>x>.5))
+   assert.equal(hand.parts.at(-1).rails[3].joinRadius,.85)
+   console.log('Single revision, invalid path rollback, reimport and refit, 16 seams, 9 rails OK')
+  }catch(e){
+   console.error(issues,(await p.locator('body').innerText()).slice(-490))
+   await shot('failure');throw e
+  }finally{await p.close()}
+ }
+ assert.deepEqual(issues,[])
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

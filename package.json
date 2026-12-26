@@ -1,12 +1,23 @@
 {
   "name": "weaveme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && node scripts/build-demo.mjs",
+    "dev": "vite",
+    "serve": "node server/prepare.mjs && node server/start.mjs",
+    "test:workspace": "node server/prepare.mjs && node --test server/check-workspace.mjs",
+    "train:topics": "node scripts/train-topics.mjs",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "build:demo": "tsc --noEmit && node scripts/build-demo.mjs --server",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "check": "npm run lint && npm test && npm run test:workspace && npm run build",
+    "portable": "npm run offline && python -B -X utf8 scripts/package-portable.py",
+    "build:pages": "node scripts/build-demo.mjs",
     "preview": "vite preview --outDir docs",
-    "build:server": "tsc --noEmit && node scripts/build-demo.mjs --server"
+    "test:python": "python -B -m unittest discover -s reconstruction -p \"test_*.py\""
   },
   "dependencies": {
     "@decartai/sdk": "0.3.0",

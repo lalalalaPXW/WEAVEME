@@ -1,5 +1,5 @@
 import {guest} from '../guest'
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useMemo} from 'react'
 import {lookImage} from './LookWall'
 import {photo} from './media'
 
@@ -46,5 +46,6 @@ export function useSeason(){
   try{localStorage.setItem(storage,String(value))}catch{report('浏览器无法保存轮播偏好。')}
  }
  const ready=index!==0&&loaded?.index===index
- return {images:ready?loaded.images:groups[0].map(photo),title:ready?title:titles[0],next,toggle,error}
+ const originals=useMemo(()=>groups[0].map(photo),[])
+ return {images:ready?loaded.images:originals,title:ready?title:titles[0],next,toggle,error}
 }

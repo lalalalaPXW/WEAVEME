@@ -6,7 +6,7 @@ const live=process.argv[2]==='--live'
 const web=pages||live
 const base=live?'https://lalalalapxw.github.io/WEAVEME/':'https://weaveme.invalid/WEAVEME/'
 const path=require('node:path')
-const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg'}
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'}
 const out='.studio3/agent-fit/'+(live?'live':pages?'pages':'loom')+'/'
 fs.mkdirSync(out,{recursive:true})
 const read=name=>{

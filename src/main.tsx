@@ -52,8 +52,8 @@ import {saveLocal,loadLocal,packProject,unpackProject,savedIds,moveSaved} from '
 import {palette} from './modules/color'
 import {Canvas} from './studio/Canvas'
 import {Preview} from './studio/Preview'
-import {Home,Pet} from './studio/Home'
-import {photo,download,decode,extract,exportImage,dataURL} from './studio/media'
+import {Home,Pet,HomeHeader,ShuttleImage,useStageSize} from './studio/Home'
+import {download,decode,extract,exportImage,dataURL} from './studio/media'
 import './style.css'
 import './responsive.css'
 type Ops=Batch['operations']
@@ -63,8 +63,8 @@ import {useDraft} from './studio/useDraft'
 import {Versions,dateLabel} from './studio/Versions'
 import {guest,playHome,staticSite,stageGarment} from './guest'
 import {shawlExample} from './studio/railAgent'
-type GuestProps={initial?:Project,entry?:string,play?:(open:(p:Project,entry?:string)=>void,resume:()=>void)=>import('react').ReactNode}
-export function App({initial,play,entry='' }:GuestProps){
+type GuestProps={firstAction?:string|number,initial?:Project,entry?:string,play?:(open:(p:Project,entry?:string)=>void,resume:()=>void)=>import('react').ReactNode}
+export function App({initial,play,entry='',firstAction }:GuestProps){
  const seedJewel=initial?.parts.find(t=>t.kind==='brooch')
  const covers=useSeason()
  const favorites=useShelf<number>('weaveme:favorites:looks')
@@ -113,11 +113,7 @@ export function App({initial,play,entry='' }:GuestProps){
  const [switching,queueSwitch]=useState<{finish:(proceed:boolean)=>void}>()
  const draft=useDraft(p,name,files,!!switching),dirty=draft.dirty
  const project={...p,name:name.trim()||'未命名工程'}
- useEffect(()=>{const size=()=>{
-  const zoom=Math.min(innerWidth/1440,innerHeight/780)
-  document.body.style.zoom=String(zoom)
-  document.body.style.setProperty('--workspace-height',Math.floor(innerHeight/(zoom||1))+'px')
- };size();window.addEventListener('resize',size);return()=>window.removeEventListener('resize',size)},[])
+ useStageSize()
  useEffect(()=>{const leave=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue=true}};window.addEventListener('beforeunload',leave);return()=>window.removeEventListener('beforeunload',leave)},[dirty])
  function error(e:unknown){say(e instanceof Error?e.message.slice(0,100):'操作未完成')}
  async function run(fn:()=>Promise<void>){if(busy)return;wait(true);try{await fn()}catch(e){error(e)}finally{wait(false)}}
@@ -387,6 +383,10 @@ export function App({initial,play,entry='' }:GuestProps){
   if(t==='我的作品')void run(()=>browse(false))
   pop(t)
  }
+ useEffect(()=>{
+  if(typeof firstAction==='number')showLook(firstAction)
+  if(typeof firstAction==='string')go(firstAction)
+ },[firstAction])
  const swatches=(arr:string[],action=choose)=> <div className="swatches">{arr.map((c,k)=><button key={k} title={c} aria-label={c} onClick={()=>action(c)} style={{background:c}}/>)}</div>
  const importButton=<button onClick={()=>openInput.current?.click()}>导入 .weaveme</button>
  const imageButton=<button className="primary" onClick={()=>imageInput.current?.click()}>上传图片</button>
@@ -412,13 +412,12 @@ export function App({initial,play,entry='' }:GuestProps){
  </fieldset></dialog>}
  <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void run(()=>upload(file))}}/>
  <input ref={openInput} type="file" accept=".weaveme" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void run(async()=>{if(f.size>33*1024**2)throw Error('工程压缩包超过 33 MiB');const data=await unpackProject(new Uint8Array(await f.arrayBuffer()));replace({...data.project,id:uid(),name:((data.project.name??'导入工程').slice(0,70)+' 副本')},data.files,null,true)})}}/>
- {!(playHome&&home)&&<header inert={!!modal}>{!home&&<button className="returnLink" onClick={()=>go('首页')}>← 返回首页</button>}<button className="logo" onClick={()=>go('首页')}>WEAVEME</button>
- {home?<nav>{['首页','我的作品','灵感选集','设计工作台','专业色库','截图试穿','3D 试穿'].map(t=><button key={t} onClick={()=>go(t)}>{t==='3D 试穿'?'3D 试穿 · 开相机':t}</button>)}</nav>:<>
+ {home?!playHome&&<HomeHeader go={go} inactive={!!modal}/>:<header inert={!!modal}><button className="returnLink" onClick={()=>go('首页')}>← 返回首页</button><button className="logo" onClick={()=>go('首页')}>WEAVEME</button>
  <input aria-label="工程名称" maxLength={80} value={name} onChange={e=>{rename(e.target.value);draft.change()}}/><small title={draft.failure}>修订 {p.revision}　{draft.status}</small>
  {draft.failure&&<button onClick={()=>pop('保存诊断')}>查看原因</button>}
  <button disabled={!engine.canUndo} onClick={()=>history('undo')}>↶ 撤销</button><button disabled={!engine.canRedo} onClick={()=>history('redo')}>↷ 重做</button>
- <button className="orb dockedPet" title="小梭 · 打开设计智能体" onClick={()=>go('设计智能体')}>{playHome?<span>小梭</span>:<img src={photo('pet')} alt="小梭"/>}</button><button onClick={()=>go('我的作品')}>我的作品</button><button onClick={()=>go('专业色库')}>专业色库</button><button disabled={draft.saving} title="只保存已应用的修改" onClick={()=>draft.removed?go('我的作品'):void draft.persist()}>{draft.removed?'管理作品':draft.failure?'重试保存':'本地保存'}</button></>}
- <button className="primary" onClick={()=>home?go('设计工作台'):panel('导出')}>{home?'进入工作台　↗':'导出'}</button></header>}
+ <button className="orb dockedPet" title="小梭 · 打开设计智能体" onClick={()=>go('设计智能体')}>{playHome?<span>小梭</span>:<ShuttleImage alt="小梭"/>}</button><button onClick={()=>go('我的作品')}>我的作品</button><button onClick={()=>go('专业色库')}>专业色库</button><button disabled={draft.saving} title="只保存已应用的修改" onClick={()=>draft.removed?go('我的作品'):void draft.persist()}>{draft.removed?'管理作品':draft.failure?'重试保存':'本地保存'}</button>
+ <button className="primary" onClick={()=>panel('导出')}>导出</button></header>}
  {home&&playHome&&play?<div inert={!!modal||!!switching}>{play((next,entry)=>{void Promise.resolve(replace(next,{},null,true,next.parts.some(t=>t.kind==='brooch')?'首饰':'版型')).then(ok=>{if(ok&&entry){changeOrbit('人台');pop(entry)}})},()=>showHome(false))}</div>:home?<Home images={covers.images} inactive={!!modal} go={go} open={showLook}/>:<main data-pane={pane} inert={!!modal}>
  <nav className="rail">{tools.map((t,i)=><button aria-label={t} key={t} className={tab===t?'on':''} onClick={()=>{setPane('tools');if(t==='首饰'&&a.kind!=='brooch')pick(onSide.find(x=>x.kind==='brooch')?.id??'zone0');panel(t)}}><b>{['♧','◈','▱','▧','T','◇','◑','≋','⊙','⇧'][i]}</b>{t}</button>)}</nav>
  <div className="smallPanes">{(['tools','properties'] as const).map((v,i)=><button key={v} aria-pressed={pane===v} onClick={()=>setPane(v)}>{i?'属性与细节':tab+'工具'}</button>)}</div>
@@ -572,9 +571,4 @@ export function App({initial,play,entry='' }:GuestProps){
  {busy&&<div className="wait">正在处理…</div>}
  </>
 }
-if(!playHome)createRoot(document.getElementById('root')!).render(<App/>)
-
-
-
-
-
+if(!playHome&&!staticSite)createRoot(document.getElementById('root')!).render(<App/>)

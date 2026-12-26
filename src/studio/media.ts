@@ -1,4 +1,17 @@
 export const photo=(id:string|number)=>(window as Window & {studioPhoto?:(n:string|number)=>string}).studioPhoto?.(id)??'./photos/'+id+'.png'
+// Only published web builds provide previews. Exports and colour sampling use photo().
+declare global {interface Window {weaveCover?:string}}
+export function preview(src:string){
+ return window.weaveCover&&src.startsWith('./photos/')?src.replace('./photos/','./previews/').replace(/\.png$/,'.webp'):src
+}
+export async function readyPreview(src:string){
+ const small=preview(src)
+ try{return (await decode(small)).src}
+ catch(error){
+  if(small===src)throw error
+  return (await decode(src)).src
+ }
+}
 export function download(data:Blob,name:string){
  const link=document.createElement('a')
  link.href=URL.createObjectURL(data);link.download=name;link.click()
@@ -58,4 +71,3 @@ export async function extract(src:string){
  }
  return [...bins.values()].sort((a,b)=>b[3]-a[3]).slice(0,12).map(b=>'#'+b.slice(0,3).map(v=>Math.round(v/b[3]).toString(16).padStart(2,'0')).join(''))
 }
-

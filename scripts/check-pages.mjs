@@ -18,7 +18,17 @@ assert.ok(read('play.html').includes('class="demoBoot"'))
 console.log('Studio entry, guest compatibility, gallery, study and browser assets verified')
 
 for(const id of ['pet','wear','life0','life1','life2','fix0','fix1','fix2',0,1,2,3,4,5,6,7])assert.deepEqual(readFileSync('docs/photos/'+id+'.png'),readFileSync('public/photos/'+id+'.png'))
-const app=read(html.match(/src="\.\/(assets\/index-[\w-]+\.js)"/)[1])
+const entry=read(html.match(/src="\.\/(assets\/index-[\w-]+\.js)"/)[1])
+const studio=entry.match(/["'](?:\.\/|assets\/)(main-[\w-]+\.js)["']/)
+assert.ok(studio,'editor should load independently of the home')
+assert.ok(entry.length<500000&&!html.includes('modulepreload'),'keep the home independent of heavy assets')
+const app=entry+read('assets/'+studio[1])
+assert.ok(html.includes('window.weaveCover="data:image/webp;base64,'))
+for(const id of ['pet','life0','life1','life2','fix0','fix1','fix2',0,1,2,3,4,5,6,7]){
+ const bytes=readFileSync('docs/previews/'+id+'.webp')
+ assert.equal(bytes.toString('ascii',8,12),'WEBP')
+ assert.ok(bytes.length<500000,'preview too large: '+id)
+}
 for(const label of ['小梭的动作','整套样片试穿','下载 Blender 场景 GLB','手动立裁','设计工具','灵感选集'])
  assert.ok(app.includes(label),'Missing '+label)
 console.log('Original companion and full studio verified')

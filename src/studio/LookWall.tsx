@@ -1,5 +1,5 @@
 import {useEffect,useState,type CSSProperties} from 'react'
-import {photo,decode} from './media'
+import {photo,decode,readyPreview} from './media'
 
 export const captions=[
  '林间跨步','船上的亚麻','乡村现场','摇滚舞台','旋舞织纹','阶梯剪裁','蓝色骑行','粉彩双人','舞步撞色','工装细节','银色舞步','街角酒红',
@@ -23,9 +23,9 @@ export async function lookImage(i:number){
  c.getContext('2d')!.drawImage(img,i%4*w+4,Math.floor(i%12/4)*h+4,w-8,h-8,0,0,c.width,c.height)
  return c.toDataURL()
 }
-export function Tile({n}:{n:number}){
- if(n>=8&&n<=10)return <span className="cropLook" style={{backgroundImage:"url("+book(n)+")",backgroundSize:"cover",backgroundPosition:"center"}}/>
- return <span className="cropLook" style={{backgroundImage:'url('+book(n)+')',backgroundPosition:(n%4*100/3)+'% '+Math.floor(n%12/4)*50+'%'}}/>
+export function Tile({n,src=book(n)}:{n:number,src?:string}){
+ if(n>=8&&n<=10)return <span className="cropLook" style={{backgroundImage:"url("+src+")",backgroundSize:"cover",backgroundPosition:"center"}}/>
+ return <span className="cropLook" style={{backgroundImage:'url('+src+')',backgroundPosition:(n%4*100/3)+'% '+Math.floor(n%12/4)*50+'%'}}/>
 }
 // Coordinates in the left editorial panel. Each successive group opens a new area.
 const layout=[
@@ -46,10 +46,20 @@ function arrange(){
 }
 export function LookWall({open}:{open:(n:number)=>void}){
  const [shots]=useState(arrange)
+ const [previews,save]=useState<Map<string,string>>()
  const [back,flip]=useState(false)
  const [leaving,fade]=useState(false)
  const [count,show]=useState(0)
  useEffect(()=>{
+  let live=true
+  const books=Array.from(new Set(shots.map(({n})=>book(n))))
+  // Keep the lettering visible when the network stalls, including on first visit.
+  Promise.all(books.map(async src=>[src,await readyPreview(src)] as const))
+   .then(rows=>{if(live)save(new Map(rows))}).catch(()=>{})
+  return ()=>{live=false}
+ },[shots])
+ useEffect(()=>{
+  if(!previews)return
   const timers:number[]=[]
   const schedule=(fn:()=>void,ms:number)=>timers.push(window.setTimeout(fn,ms))
   const start=900
@@ -58,7 +68,7 @@ export function LookWall({open}:{open:(n:number)=>void}){
   schedule(()=>fade(true),start+8300)
   schedule(()=>{show(0);flip(false)},start+9390)
   return ()=>timers.forEach(clearTimeout)
- },[shots])
+ },[shots,previews])
  return <>
  <div className="flipArea">
  <div className={'turn'+(back?' reverse':'')}>
@@ -88,7 +98,7 @@ export function LookWall({open}:{open:(n:number)=>void}){
  <div className="wall" aria-hidden={!back}>
  {shots.slice(0,count).map(({n,...style},i)=>{
    const out=leaving||i<count-12
-   return <button key={n} className={out?'out':''} style={{...style,zIndex:i+1,transitionDelay:leaving?Math.max(0,i-8)*31+'ms':'0ms'} as CSSProperties} title={captions[n]} aria-label={captions[n]} tabIndex={out?-1:0} onClick={()=>open(n)}><Tile n={n}/></button>
+   return <button key={n} className={out?'out':''} style={{...style,zIndex:i+1,transitionDelay:leaving?Math.max(0,i-8)*31+'ms':'0ms'} as CSSProperties} title={captions[n]} aria-label={captions[n]} tabIndex={out?-1:0} onClick={()=>open(n)}><Tile n={n} src={previews?.get(book(n))}/></button>
  })}
  </div>
  </>

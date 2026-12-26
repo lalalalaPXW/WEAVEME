@@ -58,7 +58,7 @@ Linux 下把解释器路径换为 `reconstruction/fit-env/bin/python`。已有�
 - `npm run check` 依次执行静态检查、前端测试、工作区测试和工作室构建。资源有限时可分别运行 `npm run lint`、`npm test -- --maxWorkers=3 --testTimeout=30000`、`npm run test:workspace`、`npm run build`。
 - 准备 Python 依赖和材质环境后运行 `npm run test:python`。外部上游对照工程和可选视频模型缺失时，相关用例会跳过。
 - 使用 Edge 验证单文件工作室时，先运行 `npm run offline`，再运行 `npm install --no-save --package-lock=false playwright` 和 `node scripts/check-ensemble.cjs`。也可以把解压得到的 `WEAVEME.html` 路径作为最后一个参数传入。
-- 静态发布前运行 `npm run build:pages` 和 `node scripts/check-ensemble.cjs --pages`，用原来的展示入口检查进入工作台、衣饰套装、GLB 导出和旧配色链接。
+- 静态发布前运行 `npm run build:pages` 和 `node scripts/check-ensemble.cjs --pages`，从工作室首页检查小梭及其动作、衣饰套装、试穿样片、GLB 导出和旧配色链接。
 - 核对访客服务包时，在 `npm run build:demo` 后依次执行 `python scripts/package-demo.py` 和 `python scripts/check-demo.py`。检查在临时目录和本机随机端口中进行。
 - `scripts/` 中还保留了部分针对上游源码、模型和历史验收归档的专项工具，例如 `check-fusion-archive.py`。这些工具依赖额外文件，日常构建无需运行。
 

@@ -77,7 +77,7 @@ export function MotionRoom({p,urls,binary,sample}:{sample?:true|string,p:Project
  }
  useEffect(()=>{
   const engine=live.current=motionLive(canvas.current!,notify,playback)
-  if(sample&&!guest&&window.studioHasWearSample)void engine.change('sample')
+  if(sample&&!guest)void engine.change('sample')
   return ()=>{job.current?.abort();engine.close();live.current=null}
  },[sample])
  useEffect(()=>{live.current?.configure(config)},[config])
@@ -150,13 +150,13 @@ export function MotionRoom({p,urls,binary,sample}:{sample?:true|string,p:Project
   <div className="motionViewer" hidden={!!shot||!!clip}>
    <div className="motionBar">
     <label className="motionFile">人物照片或视频<input aria-label="人物照片或视频" type="file" accept="video/*,image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void live.current?.change(f)}}/></label>
-    {!guest&&window.studioHasWearSample&&<button onClick={()=>live.current?.change('sample')}>试用样片</button>}
+    {!guest&&<button onClick={()=>live.current?.change('sample')}>试用样片</button>}
     <button onClick={()=>live.current?.change('camera')}>开启镜头</button>
     <button onClick={()=>live.current?.clear()}>清空画面</button>
    </div>
    <div className="motionFrame">
     <canvas ref={canvas} width={1} height={1} aria-label="动态试衣画面"/>
-    {!has&&<div className="motionHint"><b>用同一个动作，试两款衣服</b><p>选择单人正面照片或视频，尽量让双肩和腰部入镜。</p>{!guest&&window.studioHasWearSample&&<button onClick={()=>live.current?.change('sample')}>从样片开始 →</button>}</div>}
+    {!has&&<div className="motionHint"><b>用同一个动作，试两款衣服</b><p>选择单人正面照片或视频，尽量让双肩和腰部入镜。</p>{!guest&&<button onClick={()=>live.current?.change('sample')}>从样片开始 →</button>}</div>}
     {control==='gesture'&&hands&&signal.hand&&<div className="motionDwell">{signal.hand} · {Math.round(100*signal.progress)}%<progress max={1} value={signal.progress}/></div>}
     {has&&divided&&<><span>{mode==='pair'?'A':'原片'}</span><span>{mode==='pair'?'B':active}</span></>}
    </div>

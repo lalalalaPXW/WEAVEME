@@ -6,9 +6,9 @@
 
 [在线使用](https://lalalalapxw.github.io/WEAVEME/)　·　[下载免安装版 ZIP](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip)　·　[下载完整源码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip)　·　[全部版本](https://github.com/lalalalaPXW/WEAVEME/releases)
 
-<img src="public/photos/0.png" alt="双肩混纱穗长衣" width="30%"> <img src="public/photos/1.png" alt="翡翠绿水滴戒指" width="30%"> <img src="public/photos/2.png" alt="冰蓝单袖设计" width="30%">
+<img src="public/photos/0.png" alt="织我首页造型" width="30%"> <img src="public/photos/pet.png" alt="小梭" width="26%"> <img src="public/photos/2.png" alt="织我轮播造型" width="30%">
 
-上图是 Blender 设计样例。在线画布与试穿使用浏览器实时预览。
+首页可直接打开小梭、浏览灵感选集和进入工作台。[试色与配色分享](https://lalalalapxw.github.io/WEAVEME/play.html) 仍可单独使用。
 
 </div>
 
@@ -21,7 +21,7 @@
 | [本机服务版](https://github.com/lalalalaPXW/WEAVEME/releases/download/v0.2.1/WEAVEME-Full.zip) | Windows 完整解压后双击 **Start-WEAVEME.cmd**，含工作区和 Python 服务。需 Node.js 24 和 Python 3.12。[配置说明](LOCAL-STUDIO.md) |
 | [源代码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip) | 含设计工作室、访客前端、本地同步服务、AI 与 Blender 接口、测试和打包工具。下方有运行步骤 |
 
-**进入工作台**　保留首页的款式与配色，点右上角「工作台 ↗」。进入后可使用自由剪裁、手动立裁、首饰工坊、图层、试穿与导出工具。浏览器可生成 Blender 使用的 GLB 文件。实际 Cycles 渲染和模型推理由本机服务提供。
+**进入工作台**　打开链接后点「开始创作」或「进入工作台」。点线轴形象打开小梭，桌面端右键可以点播六种动作。进入后可使用自由剪裁、手动立裁、首饰工坊、图层、试穿与导出工具。浏览器可生成 Blender 使用的 GLB 文件。实际 Cycles 渲染和模型推理由本机服务提供。
 
 **第一次试用**　点「试做衣饰套装」，切换「看服装」和「看耳坠」。接着输入下面这句话，点「追加预览」。
 
@@ -76,4 +76,4 @@ npm run dev -- --host 127.0.0.1 --open
 
 [第三方软件说明](deliverables/第三方软件说明.txt) · [许可证及署名](docs/notices/) · [首饰模型对应的 OBJ 源文件和转换脚本](deliverables/Jewelry-3D-configurator-source.zip)
 
-各上游组件及模型保留相应许可。个人工程、开发机照片、私有配置、数据库、第三方服务密钥、服务器推理权重和内部验收归档不随仓库分发。公开版封面使用项目生成的服装与首饰渲染，试穿使用你主动选择的素材。
+各上游组件及模型保留相应许可。个人工程、开发机照片、私有配置、数据库、第三方服务密钥、服务器推理权重和内部验收归档不随仓库分发。公开版包含小梭、8 张轮播图、36 张灵感图和一张内置试穿样片。可在试穿时选择自己的素材。

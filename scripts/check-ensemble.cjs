@@ -59,15 +59,30 @@ const read=name=>{
   try{
    await p.goto(web?base:pathToFileURL(process.argv[2]||'deliverables/WEAVEME-工作室-v5.html').href,{waitUntil:'domcontentloaded'})
    if(web){
-    await p.locator('.playOpen').waitFor()
-    assert.equal(await p.title(),'WEAVEME · 织我 ｜在线试色与设计')
+    await p.getByText('开始创作',{exact:true}).first().waitFor()
+    assert.equal(await p.title(),'WEAVEME · 设计工作室')
    }
+   const pet=p.locator('.hero ~ button.orb, button.orb:not(.dockedPet)').first()
+   await pet.waitFor()
+   const size=await pet.locator('img').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]})
+   assert.ok(size[0]>500&&size[1]>500)
+   if(!mobile){
+    await pet.dispatchEvent('contextmenu')
+    assert.equal(await p.locator('dialog [data-move]').count(),6)
+    await p.locator('dialog [data-move="5"]').click()
+    await p.waitForFunction(()=>Array.from(document.querySelectorAll('canvas')).some(c=>c.width===2160&&c.style.display==='block'))
+    await p.locator('body').dispatchEvent('pointerdown')
+   }
+   await pet.evaluate(el=>el.click())
+   await p.getByLabel('对话与指令').waitFor()
+   await p.getByRole('dialog').getByRole('button',{name:/关闭/}).first().click()
+   console.log(mobile?'Mobile':'Desktop','original companion',size,'and assistant open OK')
    await shot('home')
    const action=button(/^试做衣饰套装/)
    const box=await action.boundingBox()
    assert.ok(box&&(web?box.height>0:box.height>=40&&box.y+box.height<(mobile?844:920)))
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-   if(mobile&&!web){
+   if(mobile){
     for(const width of [320,768,1100,390]){
      await p.setViewportSize({width,height:844})
      await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth+1)
@@ -77,7 +92,7 @@ const read=name=>{
     await shot('collage')
    }
    await click(/^试做衣饰套装/)
-   if(web)assert.equal(p.url(),base)
+   if(web)assert.equal(p.url(),base+'#/agent')
    await proof.getByText(/双侧披肩/).first().waitFor()
    assert.match(await proof.innerText(),/18 个可编辑层/)
    assert.match(await proof.innerText(),/16 条缝边/)
@@ -96,10 +111,15 @@ const read=name=>{
    await click('看耳坠')
    await shot('ears')
    await click('看服装')
-   await click('整套试穿')
-   await p.locator('.motionRoom').waitFor()
+   await click('整套样片试穿')
+   const room=p.locator('.motionRoom')
+   await p.waitForFunction(()=>document.querySelector('.motionFrame canvas')?.dataset.ears==='2',null,{timeout:live?260000:90000})
+   const result=await room.locator('.motionFrame canvas').evaluate(c=>({...c.dataset}))
+   assert(result.fit.includes(mobile?'2D':'3D'))
+   assert.equal(result.mask,'on')
    assert.equal(await rev(),0)
-   console.log(tag,'pre-commit room open without camera or sample uploads')
+   await shot('fit')
+   console.log(tag,result.fit,result.ears,'earrings, pre-commit fit')
    await click('返回改稿')
    if(mobile){
     await click('取消',dialog)
@@ -131,8 +151,7 @@ const read=name=>{
    assert.equal(sample.parts.at(-1).rails.filter(r=>r.bendLimit===16).length,2)
    assert.equal(sample.drapes.filter(l=>l.shawlEdge&&l.fringeStyle==='混纱穗').length,2)
    await p.reload({waitUntil:'domcontentloaded'})
-   if(web)await p.locator('.playOpen').click()
-   else await click('开始创作')
+   await click('开始创作')
    await p.locator('input[accept=".weaveme"]').setInputFiles(out+'ensemble.weaveme')
    await p.getByText('已导入独立副本',{exact:true}).first().waitFor({state:'attached'})
    const before=await rev()
@@ -180,9 +199,9 @@ const read=name=>{
     const jewel=await save('jewel')
     assert(jewel.parts.some(t=>t.label==='戒指'&&t.jewel?.shape==='水滴'&&t.jewel.accent==='#078360'))
     await p.goto(base+'#play/ring/991133-888877-111122')
-    await p.reload({waitUntil:'domcontentloaded'})
+    if(!p.url().includes('play.html'))await p.reload({waitUntil:'domcontentloaded'})
     await p.locator('.playTabs').waitFor()
-    assert.equal(p.url(),base+'#play/ring/991133-888877-111122')
+    assert.equal(p.url(),base+'play.html#play/ring/991133-888877-111122')
     console.log('Verified Blender GLB, local jewel command and old palette links.')
    }
    console.log('Single revision, invalid path rollback, reimport and refit, 16 seams, 9 rails OK')

@@ -536,7 +536,7 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
   <button type="button" aria-pressed={view!=='微距'} onClick={()=>inspect('正面')}>看服装</button>
   <button type="button" aria-pressed={view==='微距'} onClick={()=>inspect('微距')}>看{draft.companion.label}</button>
   {firstStudy&&<button onClick={()=>displayStudy(true)}>首稿 Blender 图</button>}
-  {!guest&&draft.companion.label==='耳坠'&&<button onClick={()=>tryLook(true)}>{window.studioHasWearSample?'整套样片试穿':'整套试穿'}</button>}
+  {!guest&&draft.companion.label==='耳坠'&&<button onClick={()=>tryLook(true)}>整套样片试穿</button>}
   <small>同一工程 · 分开预览 · 一次确认</small></div>}
   {narrow&&draft.companion&&artwork}
   {draft.plan&&!draft.companion&&!draft.steps?.length&&<RunwayProof key={draft.b.id} plan={draft.plan}/>}<div className="proofDetails"><small>工程版本 {p.revision}　/　变更预览 · 第 {previous.length+1} 轮 · 尚未提交</small>{preferenceWarnings(p,draft.after,memory).map(w=><p role="alert" style={{color:'#a14313'}} key={w}>偏好提醒 · {w}</p>)}{draft.changes.map((s,i)=><p key={i}>{s}</p>)}</div>

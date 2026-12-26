@@ -1,20 +1,24 @@
+// A static release must expose the studio at the project URL, including on a subpath.
 import assert from 'node:assert/strict'
-import {readFileSync,existsSync,readdirSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 const read=name=>readFileSync(resolve('docs',name),'utf8')
 const html=read('index.html')
-assert.ok(html.includes('<title>WEAVEME · 织我 ｜在线试色与设计</title>'))
-assert.ok(html.includes('class="demoBoot"')&&!html.includes('studioBoot'))
-const refs=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).filter(v=>!v.startsWith('data:'))
-assert.ok(refs.some(v=>v.endsWith('.js')))
-for(const v of refs)assert.ok(v.startsWith('./')&&existsSync(resolve('docs',v)),v)
-const assets=readdirSync('docs/assets')
-const editor=assets.find(name=>/^main-.*\.js$/.test(name))
-assert.ok(editor,'The existing entry must load a separate studio bundle')
-const source=read('assets/'+editor)
-for(const label of ['手动立裁','整套试穿','下载 Blender 场景 GLB','设计工具','工程检查','首稿 Blender 图'])
- assert.ok(source.includes(label),'Missing workbench action '+label)
-for(const file of ['studio.hdr','assets/collection.json','notices/GarmentCode-LICENSE.txt','.nojekyll','pose','depth','photos/shawl.png',...Array.from({length:8},(_,i)=>'photos/'+i+'.png')])
+assert.ok(html.includes('<title>WEAVEME · 设计工作室</title>'),'The project root must open the design studio')
+assert.ok(!html.includes('class="demoBoot"'))
+assert.ok(html.includes('weaveStudy')&&html.includes('play.html'))
+for(const page of ['index.html','play.html']){
+ const refs=[...read(page).matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).filter(v=>!v.startsWith('data:'))
+ assert.ok(refs.some(v=>v.endsWith('.js')))
+ for(const v of refs)assert.ok(v.startsWith('./')&&existsSync(resolve('docs',v)),page+' '+v)
+}
+for(const file of ['studio.hdr','assets/collection.json','notices/GarmentCode-LICENSE.txt','.nojekyll','pose','depth','photos/pet.png','photos/shawl.png',...Array.from({length:8},(_,i)=>'photos/'+i+'.png')])
  assert.ok(existsSync(resolve('docs',file)),file)
-assert.deepEqual(Object.keys(JSON.parse(read('assets/collection.json'))).sort(),['earing','pendalt','ring1','ring2','ring4'])
-console.log('Original entry, studio actions, complete jewelry library and browser assets verified')
+assert.ok(read('play.html').includes('class="demoBoot"'))
+console.log('Studio entry, guest compatibility, gallery, study and browser assets verified')
+
+for(const id of ['pet','wear','life0','life1','life2','fix0','fix1','fix2',0,1,2,3,4,5,6,7])assert.deepEqual(readFileSync('docs/photos/'+id+'.png'),readFileSync('public/photos/'+id+'.png'))
+const app=read(html.match(/src="\.\/(assets\/index-[\w-]+\.js)"/)[1])
+for(const label of ['小梭的动作','整套样片试穿','下载 Blender 场景 GLB','手动立裁','设计工具','灵感选集'])
+ assert.ok(app.includes(label),'Missing '+label)
+console.log('Original companion and full studio verified')

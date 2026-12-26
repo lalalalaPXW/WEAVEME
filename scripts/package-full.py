@@ -26,6 +26,8 @@ for pattern in [
             paths.add(f.relative_to(root).as_posix())
 for i in range(8):
     paths.add(f'dist/photos/{i}.png')
+for key in ['pet','life0','life1','life2','fix0','fix1','fix2','wear']:
+    paths.add('dist/photos/'+key+'.png')
 assert all(any(p.startswith(folder) for p in paths) for folder in ['dist/assets/', 'dist/depth/', 'dist/pose/', 'docs/notices/'])
 with ZipFile(out, 'w', compression=ZIP_DEFLATED, compresslevel=5) as z:
     for name in sorted(paths):

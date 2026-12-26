@@ -1,3 +1,4 @@
+import {workstation} from '../guest'
 import {useEffect,useRef,useState} from 'react'
 import {dataURL,decode,download} from './media'
 
@@ -35,7 +36,7 @@ export function FabricModel({sample,repeat,allowed,apply,place}:Props){
    input.imageSmoothingQuality='high'
    input.drawImage(sample(),0,0,256,256)
    const source=input.canvas.toDataURL()
-   const response=await fetch('http://127.0.0.1:7834/fabric',{
+   const response=await workstation('fabric',{
     method:'POST',credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal,
     headers:{'Content-Type':'application/json','X-Weaveme-Local':'fabric'},
     body:JSON.stringify({user_consent_upload:true,task,seed:Number(seed),tile:source})

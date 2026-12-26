@@ -1,7 +1,13 @@
-// Offline handoff drill. Uses only the built-in clothed sample. No network, camera or accounts.
+// Local by default. --pages simulates a subpath, --live only permits GET requests to the public site.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {unzipSync,strFromU8}=require('fflate'),{pathToFileURL}=require('node:url')
-const out='.studio3/agent-fit/loom/'
+const pages=process.argv[2]==='--pages'
+const live=process.argv[2]==='--live'
+const web=pages||live
+const base=live?'https://lalalalapxw.github.io/WEAVEME/':'https://weaveme.invalid/WEAVEME/'
+const path=require('node:path')
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg'}
+const out='.studio3/agent-fit/'+(live?'live':pages?'pages':'loom')+'/'
 fs.mkdirSync(out,{recursive:true})
 const read=name=>{
  const z=unzipSync(fs.readFileSync(out+name+'.weaveme'))
@@ -16,15 +22,22 @@ const read=name=>{
  for(const mobile of [false,true]){
   if(process.env.ONLY_FLAT&&!mobile||process.env.ONLY_DESK&&mobile)continue
   const p=await browser.newPage({viewport:{width:mobile?390:1440,height:mobile?844:920},serviceWorkers:'block'})
-  p.setDefaultTimeout(36000)
+  p.setDefaultTimeout(live?210000:42000)
+  p.on('response',r=>{if(r.status()>=400)issues.push(r.status()+' '+r.url().slice(0,120))})
   p.on('pageerror',e=>issues.push(e.message))
   await p.route('**/*',r=>{
    const u=new URL(r.request().url())
-   if(['file:','data:','blob:'].includes(u.protocol))return r.continue()
+   if(['data:','blob:'].includes(u.protocol)||(!web&&u.protocol==='file:'))return r.continue()
+   if(web&&u.href.startsWith(base)&&r.request().method()==='GET'&&!u.pathname.includes('/ai/')){
+    if(live)return r.continue()
+    const file=path.resolve('docs',decodeURIComponent(u.pathname.slice(new URL(base).pathname.length))||'index.html')
+    if(file.startsWith(path.resolve('docs')+path.sep)&&fs.existsSync(file))
+     return r.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'})
+   }
    issues.push(u.origin+u.pathname);return r.abort()
   })
   await p.addInitScript(flat=>{
-   navigator.mediaDevices.getUserMedia=async()=>{throw Error('no camera')}
+   if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>{throw Error('no camera')}
    if(flat){
     const orig=HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext=function(k,...args){return /webgl/.test(k)?null:orig.call(this,k,...args)}
@@ -44,13 +57,17 @@ const read=name=>{
    return read(name)
   }
   try{
-   await p.goto(pathToFileURL(process.argv[2]||'deliverables/WEAVEME-工作室-v5.html').href)
+   await p.goto(web?base:pathToFileURL(process.argv[2]||'deliverables/WEAVEME-工作室-v5.html').href,{waitUntil:'domcontentloaded'})
+   if(web){
+    await p.locator('.playOpen').waitFor()
+    assert.equal(await p.title(),'WEAVEME · 织我 ｜在线试色与设计')
+   }
    await shot('home')
    const action=button(/^试做衣饰套装/)
    const box=await action.boundingBox()
-   assert.ok(box&&box.height>=40&&box.y+box.height<(mobile?844:920))
+   assert.ok(box&&(web?box.height>0:box.height>=40&&box.y+box.height<(mobile?844:920)))
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-   if(mobile){
+   if(mobile&&!web){
     for(const width of [320,768,1100,390]){
      await p.setViewportSize({width,height:844})
      await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth+1)
@@ -60,6 +77,7 @@ const read=name=>{
     await shot('collage')
    }
    await click(/^试做衣饰套装/)
+   if(web)assert.equal(p.url(),base)
    await proof.getByText(/双侧披肩/).first().waitFor()
    assert.match(await proof.innerText(),/18 个可编辑层/)
    assert.match(await proof.innerText(),/16 条缝边/)
@@ -104,6 +122,7 @@ const read=name=>{
    await click('确认提交')
    if(await dialog.isVisible())await click('关闭　×',dialog)
    assert.equal(await rev(),1)
+   if(web)assert.equal(await p.locator('.rail button').count(),10)
    await click('↶ 撤销');await click('↷ 重做')
    const sample=await save('ensemble')
    assert.equal(sample.template.wrapEdges.length,16)
@@ -111,7 +130,9 @@ const read=name=>{
    assert.equal(sample.parts.at(-1).rails[3].joinRadius,.65)
    assert.equal(sample.parts.at(-1).rails.filter(r=>r.bendLimit===16).length,2)
    assert.equal(sample.drapes.filter(l=>l.shawlEdge&&l.fringeStyle==='混纱穗').length,2)
-   await p.reload();await click('开始创作')
+   await p.reload({waitUntil:'domcontentloaded'})
+   if(web)await p.locator('.playOpen').click()
+   else await click('开始创作')
    await p.locator('input[accept=".weaveme"]').setInputFiles(out+'ensemble.weaveme')
    await p.getByText('已导入独立副本',{exact:true}).first().waitFor({state:'attached'})
    const before=await rev()
@@ -139,6 +160,31 @@ const read=name=>{
    assert.equal(edge.length,1);assert.equal(edge[0].color,'#721e37')
    assert(edge[0].nodes.every(([x])=>x>.5))
    assert.equal(hand.parts.at(-1).rails[3].joinRadius,.85)
+   if(web){
+    await click('版型')
+    await click('导出到 Blender')
+    const glb=p.waitForEvent('download')
+    await click('下载 Blender 场景 GLB')
+    const bytes=fs.readFileSync(await (await glb).path())
+    assert.equal(bytes.subarray(0,4).toString(),'glTF')
+    assert.equal(bytes.readUInt32LE(8),bytes.length)
+    await click('返回设计　×')
+    await p.getByTitle('小梭 · 打开设计智能体').first().click()
+    await click('设计工具')
+    await p.getByLabel('授权工具').selectOption('design_jewel')
+    await p.getByLabel('对话与指令').fill('设计一枚纤细的金色戒指，以水滴形的翡翠绿主石表现雨后的叶子')
+    await click('发送')
+    await proof.getByText(/新建戒指/).first().waitFor()
+    await click('确认提交')
+    if(await dialog.isVisible())await click('关闭　×',dialog)
+    const jewel=await save('jewel')
+    assert(jewel.parts.some(t=>t.label==='戒指'&&t.jewel?.shape==='水滴'&&t.jewel.accent==='#078360'))
+    await p.goto(base+'#play/ring/991133-888877-111122')
+    await p.reload({waitUntil:'domcontentloaded'})
+    await p.locator('.playTabs').waitFor()
+    assert.equal(p.url(),base+'#play/ring/991133-888877-111122')
+    console.log('Verified Blender GLB, local jewel command and old palette links.')
+   }
    console.log('Single revision, invalid path rollback, reimport and refit, 16 seams, 9 rails OK')
   }catch(e){
    console.error(issues,(await p.locator('body').innerText()).slice(-490))

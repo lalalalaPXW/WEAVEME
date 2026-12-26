@@ -1,3 +1,4 @@
+import {workstation} from '../guest'
 import {useState} from 'react'
 import {decode,dataURL,download} from './media'
 import {surface,type Product,type Kind} from './TryImage'
@@ -16,7 +17,7 @@ const title=(r:Recipe)=>r.color+' · '+r.material+' · '+r.trim
 
 async function redraw(item:Product,kind:Kind|'coat',recipe:Recipe,signal:AbortSignal):Promise<Variant>{
  if(guest)throw Error('改款仅支持本机。')
- const response=await fetch('http://127.0.0.1:7834/kolors',{
+ const response=await workstation('kolors',{
   method:'POST',redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
   headers:{'Content-Type':'application/json','X-Weaveme-Local':'kolors'},
   body:redesignPayload(kind,item.thumb,recipe),signal:AbortSignal.any([signal,AbortSignal.timeout(750000)])

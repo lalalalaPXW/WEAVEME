@@ -1,3 +1,4 @@
+import {workstation} from '../guest'
 import {guest,inference} from '../guest'
 import {surface,type Person,type Product,type Kind} from './TryImage'
 import {decode,dataURL} from './media'
@@ -103,7 +104,7 @@ export async function diffuse(person:Person,item:Pick<Product,'thumb'>,layer:HTM
  const mask=custom??tryMask(person,layer,kind,style)
  const {body,path}=fitRequest(kind,style,person.url,item.thumb,mask.toDataURL(),style==='natural'?undefined:layer.toDataURL(),base,style==='idm'?personBox(person):undefined)
  const init:RequestInit={method:'POST',redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Weaveme-Local':path},signal,body}
- const response=path==='try-on'?await inference('try-on',init):await fetch('http://127.0.0.1:7834/'+path,init)
+ const response=path==='try-on'?await inference('try-on',init):await workstation(path,init)
  if(path!=='try-on'&&response.status===503)throw Error('尚未安装本机 '+fitModels[style]+' 上装模型。可切换到自然重绘或保留款式。')
  if(!response.ok)throw Error(({409:'本机正在生成，请稍后再试。',503:'缺少本机试穿模型或运行环境。',504:'推理超时，已释放任务。',422:'本机推理失败，请检查显存及启动窗口。'} as Record<number,string>)[response.status]??'本机服务未支持试穿，请重新运行启动脚本。')
  const bytes=new Uint8Array(await response.arrayBuffer())

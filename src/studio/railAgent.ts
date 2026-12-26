@@ -2,7 +2,7 @@ import {z} from 'zod'
 import {omitFringe} from './fringeSelection'
 import {dropCount} from './dropRequest'
 import {defaultSpan,spaceChains} from './chainContact'
-import {guest,inference} from '../guest'
+import {guest,staticSite,inference} from '../guest'
 import {object,type Part} from '../modules/garments'
 import type {Project} from '../contracts'
 import {braidDefaults,issue,newRail,type Point,type Rail} from './rails'
@@ -38,7 +38,7 @@ export function parseRails(s:string){
  return responseSchema.parse(JSON.parse(raw)).arguments
 }
 export async function railChoices(q:string,signal:AbortSignal){
- if(guest)return
+ if(guest||staticSite)return
  const response=await inference('advice',{method:'POST',credentials:'omit',redirect:'error',
   headers:{'Content-Type':'application/json','X-Weaveme-Local':'advice','X-Weaveme-Consent':'user_consent_upload=true'},
   body:JSON.stringify({tool:'rails',question:q,history:'',reference:'',project:'',user_consent_upload:true}),

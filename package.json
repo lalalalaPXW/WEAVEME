@@ -1,6 +1,6 @@
 {
   "name": "weaveme",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,8 +14,10 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "check": "npm run lint && npm test && npm run test:workspace && npm run build",
+    "full": "npm run build && node server/prepare.mjs && python -B -X utf8 scripts/package-full.py",
     "portable": "npm run offline && python -B -X utf8 scripts/package-portable.py",
-    "build:pages": "node scripts/build-demo.mjs",
+    "build:pages": "tsc --noEmit && node scripts/build-pages.mjs",
+    "test:pages": "node scripts/check-pages.mjs",
     "preview": "vite preview --outDir docs",
     "test:python": "python -B -m unittest discover -s reconstruction -p \"test_*.py\""
   },

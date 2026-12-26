@@ -7,10 +7,11 @@ import {BriefEditor} from './BriefEditor'
 import {staticSite,guest,inferenceHost,takeGarment} from '../guest'
 import {cloContours} from './cloDraft'
 import {BlenderDesk} from './BlenderDesk'
-import {actions,editable,jewelRequest,providers,requestTool,toolContext,toolExamples,toolOps,type Provider,type Action} from './studioTools'
+import {actions,browserTool,editable,jewelRequest,providers,requestTool,toolContext,toolExamples,toolOps,type Provider,type Action} from './studioTools'
 import {MotionRoom} from './MotionRoom'
 import {combinedSteps,editLook} from './lookWork'
 import {RunwayProof} from './RunwayProof'
+import shawlPlan from '../../deliverables/雾织套装/立裁参数.json'
 import {refitRequest} from './refitPlan'
 import {petalExample,customExample} from './petalPanels'
 import {cutExample,layerExample} from './layerCommands'
@@ -130,14 +131,14 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
    const source=base?.after??p,id=base?.toolId??objectId??''
    const current=toolContext(source,name,id)
    const via=automatic?'builtin':provider
-   const raw=await requestTool(via,modelId.trim(),name,current,q,controller.signal)
+   const raw=staticSite?browserTool(source,name,id,q):await requestTool(via,modelId.trim(),name,current,q,controller.signal)
    if(controller.signal.aborted)return
    const {ops,changes,target,view,plan,steps,layerIds}=toolOps(source,name,id,q,raw)
    const b=batch([...(base?.b.operations??[]),...ops]),after=preview(b)
    const toolId=name==='design_jewel'?target:id
-   const next=[providers[via]+' · '+actions[name]+' / '+name,...changes]
+   const next=[(staticSite?'浏览器规则':providers[via])+' · '+actions[name]+' / '+name,...changes]
    if(base)next.push('一并应用前 '+(previous.length+1)+' 轮改动。')
-   showCandidate({b,changes:next,after,target,view,plan,steps,layerIds,text,tool:name,toolId,render:!automatic&&renderAfter&&!plan},base?[...previous,base]:[])
+   showCandidate({b,changes:next,after,target,view,plan,steps,layerIds,text,tool:name,toolId,render:!staticSite&&!automatic&&renderAfter&&!plan},base?[...previous,base]:[])
   }catch(e){
    if(!controller.signal.aborted)note(e instanceof TypeError?'请先启动本机工作室服务。':e instanceof DOMException?'模型响应超时，原稿未改。':e instanceof Error?e.message:'模型调用失败。')
   }finally{if(request.current===controller)cancelRequest()}
@@ -454,14 +455,14 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  const pinned=subject.rails?.findIndex(r=>r.parent>=0&&!r.closed&&r.endAt===undefined)??-1
  const examples=[railExample,...(p.template.couture?.shape==='裹身长衣'?['给原稿加双肩流苏','给原稿加双袖口流苏',p.template.couture.lapel==='荷叶边'?'把原稿的领型改成绒领':'把原稿的领型改成荷叶边',p.template.couture.sash?'原稿去掉腰带':'给原稿加腰带']:[]),...(pinned>=0?['路径'+(pinned+1)+'原位倒转','路径'+(pinned+1)+'换端挂接']:[]),...(subject.ringSet?.pairs?['镶位1L1留空，镶位1R1大小85%，镶位1R1#9d2653']:[]),...(shown.template.referenceMm&&shown.template.sections&&!shown.template.assembly&&subject.kind==='fabric'?['横向档差20毫米，纵向档差15毫米']:[]),...(shown.template.marker&&subject.kind==='fabric'?['布幅改成150厘米，缝份12毫米']:[]),...(subject.rails?.[0]&&['圆线','扁带'].includes(subject.rails[0].mode)?[subject.rails[0].loft?.length?'路径1放样1大小160%，路径1放样1转角45度':'路径1加放样截面，路径1放样1大小160%']:[]),...(subject.rails?['路径4挂到路径2的80%，路径4末端挂到路径3的90%','路径1节点2Z设为8，路径1节点2圆滑度30%','路径1改成圆线，路径1三股平编，路径1编织周期8，路径1循环色#e9ebed#b97452','路径1改成扁带，路径1扭转2圈，路径1截面第2点135%','路径1改成链条，路径1节数24','路径1加垂链，路径1加素环','路径1改成扁带，路径1旋转30度']:[]),...(!subject.rails&&subject.label==='耳坠'&&!subject.catalogModel&&!subject.photo?['耳坠流线，耳线半径1.5，坠石半径8','耳坠水滴环，耳线闭合']:[]),...(!subject.rails&&subject.label==='戒指'&&!subject.photo&&!subject.catalogModel?['戒圈带宽6毫米，配石3排，配石直径1.3毫米，每侧配石4颗','戒身波浪，戒身第1点壁厚180%，主石公主方','主石直径5毫米，每侧配石3颗','主石祖母绿，主石水滴，六爪，配石白钻，配石渐小25%']:[]),...(subject.kind==='brooch'?[subject.gemRows?.length?'第1排第2颗换成红宝石':'沿弧线排9颗蓝宝石搭配白钻']:[]),...(subject.kind==='fabric'?sizeExample(p.template):[]),...(chainOf(subject)?['链节改成46节，挂坠移到55%','链型改为双环']:subject.photo?['整件底材换成拉丝金']:subject.kind==='fabric'?['第1片换成缎面 经向45° #526780']:[]),...(subject.pieces?.length?['第'+subject.pieces.length+'块改成 #95866B']:[]),...(!subject.assetId?['改成 #334455']:[]),...(subject.kind!=='fabric'?['向右移5%，逆时针旋转15度']:[])]
  const artwork=<div className="agentCanvas">{view==='微距'&&pin?<PinView pin={pin} urls={urls}/>:<Canvas lit p={shown} selected="" side={view==='背面'?'back':'front'} urls={urls} zoom={100} clean select={()=>{}} move={()=>{}}/>}</div>
- const studyImage=(window as Window&{weaveStudy?:{plan:GarmentPlan,src:string}}).weaveStudy
+ const studyImage=staticSite?{plan:shawlPlan,src:'./photos/shawl.png'}:(window as Window&{weaveStudy?:{plan:GarmentPlan,src:string}}).weaveStudy
  const firstStudy=studyImage&&draft?.text===shawlExample&&JSON.stringify(draft.plan)===JSON.stringify(studyImage.plan)
  if(rendered&&firstStudy)return <div className="lookStudy">
   <div><button className="primary" onClick={()=>displayStudy(false)}>返回预演</button>
   <a download="雾织披肩.png" href={studyImage.src}>保存首稿图 ↓</a></div>
   <img src={studyImage.src} alt="雾织披肩 · Blender 首稿概念图"/>
   <p>雾织披肩　/　Blender Cycles　·　本机预渲染</p>
-  <small>这张图只展示首稿的服装材质与轮廓。改稿后可在预演中单独渲染服装或首饰。</small>
+  <small>这张图只展示首稿的服装材质与轮廓。{staticSite?'改稿后可分别导出服装与首饰的 Blender 场景。':'改稿后可在预演中单独渲染服装或首饰。'}</small>
  </div>
  if(fitting&&draft)return <div className="draftFitting">
   <div className="row"><button className="primary" onClick={()=>tryLook(false)}>返回改稿</button><span>候选试穿 · 尚未提交。调整仅用于试穿。</span></div>
@@ -502,15 +503,15 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  {lessons.filter(t=>match(t.join(' '))).map(([c,n])=><button key={n} onClick={()=>send(n,1)}><small>{c}</small>　{n}</button>)}
  {guides.filter(t=>match(t.join(' '))).map(([n])=><button key={n} onClick={()=>send(n,1)}><small>手册</small>　{n}</button>)}</div>
  <div className="loom">
- <div className="garmentBar"><button aria-pressed={mode===4} onClick={()=>{switchTo(4);change('')}}>一句成衣</button>{!guest&&<button aria-pressed={mode===5} onClick={()=>{switchTo(5);change('')}}>模型操作</button>}<small>{mode===5?'只预演所选工具，确认后一次写入。':''}</small>{mode!==5&&<small>{mode===4?'输入灵感，小梭会画衣身、配色并构建各层。':'试试说「帮我设计一件潮汐般的蓝色单肩礼裙」'}</small>}</div>
+ <div className="garmentBar"><button aria-pressed={mode===4} onClick={()=>{switchTo(4);change('')}}>一句成衣</button>{!guest&&<button aria-pressed={mode===5} onClick={()=>{switchTo(5);change('')}}>{staticSite?'设计工具':'模型操作'}</button>}<small>{mode===5?'只预演所选工具，确认后一次写入。':''}</small>{mode!==5&&<small>{mode===4?'输入灵感，小梭会画衣身、配色并构建各层。':'试试说「帮我设计一件潮汐般的蓝色单肩礼裙」'}</small>}</div>
  {!guest&&mode===5&&!draft&&<fieldset className="modelDock" disabled={thinking}>
-  <select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider);identify('')}}>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>
+  {!staticSite&&<select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider);identify('')}}>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>}
   {provider!=='builtin'&&<input aria-label="本机模型 ID" maxLength={96} placeholder={provider==='ollama'?'本机模型名，如 qwen3:8b':'本机模型 ID'} value={modelId} onChange={e=>identify(e.target.value)}/>}
   <select aria-label="授权工具" value={action} onChange={e=>{chooseAction(e.target.value as Action);pickSubject('');change('')}}>{(Object.keys(actions) as Action[]).map(k=><option key={k} value={k}>{actions[k]}</option>)}</select>
   {action==='edit_jewel'&&<select aria-label="修改哪件首饰" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!jewels.length&&<option value="">暂无可修改件</option>}{jewels.map((j,i)=><option key={j.id} value={j.id}>{i+1} · {j.label}</option>)}</select>}
   {action==='style_layer'&&<select aria-label="修改哪一层" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!layers.length&&<option value="">请先添加叠层</option>}{layers.map(l=><option key={l.id} value={l.id}>第 {p.drapes!.indexOf(l)+1} 层 · {l.side==='front'?'正面':'背面'}{l.kind} {l.color}</option>)}</select>}
-  {action!=='build_garment'&&<label><input type="checkbox" checked={renderAfter} onChange={e=>autoRender(e.target.checked)}/>自动用 Blender 试渲染</label>}
-  <small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>
+  {!staticSite&&action!=='build_garment'&&<label><input type="checkbox" checked={renderAfter} onChange={e=>autoRender(e.target.checked)}/>自动用 Blender 试渲染</label>}
+  {staticSite?<small>在浏览器按规则生成可编辑预览，确认后才写入。连接 Qwen3、LM Studio 或 Ollama 需启动本机工作室。</small>:<small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>}
   <button onClick={()=>change(toolExamples[action])}>{toolExamples[action]}</button>
  </fieldset>}
  <div className="row"><b>{threads[active].title}</b><small>{storageError?'本机存储失败':'本机检索 · 线程随工程编号保存'}</small><button onClick={()=>{saveThreads(threads.map((t,i)=>i===active?{title:'新设计',messages:[]}:t));change('');clearRef()}}>清空会话</button></div>
@@ -560,7 +561,7 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  {mode===3&&<small>发送时仅向{inferenceHost} Qwen3 提供问题、{quoted>=0?'第 '+(quoted/2+1)+' 轮与最近一轮':'最近两轮'}对话、本线程偏好、参考图色号、结构摘要及匹配的工作室笔记。无图片。生成建议需核对，点色号可预览。</small>}
  {thinking&&<div role="status">模型推理中… <button onClick={()=>{cancelRequest();note('已取消接收。推理任务可能仍在运行。')}}>取消生成</button></div>}
  {mode===0&&<div><select aria-label="引用对象" value={target} onChange={e=>{focus(e.target.value);change('')}}>{(draft?.after??p).parts.map((t,i)=><option key={t.id} value={t.id}>@{t.label} · {i+1}</option>)}</select>{examples.map(s=><button key={s} disabled={busy} onClick={()=>suggest(s)}>{s}</button>)}</div>}
- <form onSubmit={e=>{e.preventDefault();send(cmd)}}><input aria-label="对话与指令" maxLength={1600} placeholder={['@衣身 改成 #334455，@领口 改成 #C8B390','检索设计笔记、操作手册与个人资料…','输入知识与出处，仅保存在本机，标记待核验…','结合当前作品提问，最多 800 字…','写一句设计要求，如雾灰长衣、绒领、袖口流苏…','写下希望模型执行的设计要求…'][mode]} value={cmd} onChange={e=>change(e.target.value)}/><button className="primary" disabled={thinking||busy||!cmd.trim()}>发送</button></form>
+ <form onSubmit={e=>{e.preventDefault();send(cmd)}}><input aria-label="对话与指令" maxLength={1600} placeholder={['@衣身 改成 #334455，@领口 改成 #C8B390','检索设计笔记、操作手册与个人资料…','输入知识与出处，仅保存在本机，标记待核验…','结合当前作品提问，最多 800 字…','写一句设计要求，如雾灰长衣、绒领、袖口流苏…',staticSite?'写下款式、材质和颜色…':'写下希望模型执行的设计要求…'][mode]} value={cmd} onChange={e=>change(e.target.value)}/><button className="primary" disabled={thinking||busy||!cmd.trim()}>发送</button></form>
  {!thinking&&<Dictate key={active+'-'+mode+'-'+cmd} fill={text=>change((cmd+text).slice(0,1600))}/>}
   <div className="reference"><label>{busy?'正在提色…':ref?'更换参考图':'＋ 上传参考图提色'}<input hidden type="file" disabled={busy} accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void sample(f)}}/></label>
  {ref?<><img src={ref.src} alt="提色参考"/><div>{ref.colors.map(c=><button key={c} title={c} aria-label={c} style={{background:c}} onClick={()=>suggest('改成 '+c)}/>)}</div></>:<small>仅本次取色，图片不会加入工程</small>}</div>

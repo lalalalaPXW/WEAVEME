@@ -35,7 +35,7 @@ function png(c:HTMLCanvasElement){
 
 export function PhotoTry({p,current,commit,snapshot}:{snapshot?:TryShot,p:Project,current?:string,commit:(v:Transfer)=>Promise<void>}){
  const [layout,chooseFrame]=useState<'original'|'pad'|'stretch'>('original')
- const [canGenerate,enableGeneration]=useState(!guest)
+ const [canGenerate,enableGeneration]=useState(!guest&&!staticSite)
  useEffect(()=>{
   if(!guest||staticSite)return
   const request=new AbortController()
@@ -276,7 +276,7 @@ export function PhotoTry({p,current,commit,snapshot}:{snapshot?:TryShot,p:Projec
  {product&&!rear&&<label><input type="checkbox" checked={fillBack} disabled={!!busy} onChange={e=>fill(e.target.checked)}/> 邻近布纹推测后背中线</label>}
  {product&&<><input hidden type="file" ref={rearInput} aria-label="服装背照" accept="image/png,image/jpeg,image/webp" onChange={e=>{backPhoto(e.target.files?.[0]);e.target.value=''}}/>
  <button disabled={!!busy} onClick={()=>rear?setRear(undefined):rearInput.current?.click()}>{rear?'移除背照':'＋ 同款背照'}</button></>}
- {!guest&&product&&<KolorsDesign key={kind} item={uncut??product} kind={kind} current={product} busy={!!busy||editing} run={run}
+ {!guest&&!staticSite&&product&&<KolorsDesign key={kind} item={uncut??product} kind={kind} current={product} busy={!!busy||editing} run={run}
   apply={item=>{reset();setRear(undefined);viewProjection(false);keepOriginal(item===(uncut??product)?undefined:uncut??product);setProduct(item)
    say(item===uncut?'已恢复原款':'已切换改款，保留轮廓与深度。')}}/>}
  <button disabled={!product||!!busy} onClick={save}>仅将衣物送入设计台</button>

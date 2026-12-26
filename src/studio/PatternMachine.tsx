@@ -1,6 +1,7 @@
+import {workstation} from '../guest'
 import {z} from 'zod'
 import {assembleStudy,studies,studyScope,bodyStudies,unfold} from './sewingStudies'
-import {guest,inference} from '../guest'
+import {guest,staticSite,inference} from '../guest'
 import library from '../../vendor/garmentcode/samples.json'
 import {useState,useRef,useEffect} from 'react'
 import type {Batch,Project} from '../contracts'
@@ -76,7 +77,7 @@ export function params(q:string){
  return p
 }
 async function generateLocal(settings:Params,signal:AbortSignal){
- const response=await fetch('http://127.0.0.1:7834/pattern',{method:'POST',credentials:'omit',redirect:'error',
+ const response=await workstation('pattern',{method:'POST',credentials:'omit',redirect:'error',
   headers:{'Content-Type':'application/json','X-Weaveme-Local':'pattern'},body:JSON.stringify(settings),
   signal:AbortSignal.any([signal,AbortSignal.timeout(40000)])})
  if(response.status===503)throw Error('GarmentCode 制版依赖未安装')
@@ -87,7 +88,7 @@ async function generateLocal(settings:Params,signal:AbortSignal){
 async function generate(settings:Params,signal:AbortSignal){
  signal.throwIfAborted()
  const sample=exactSample(settings)
- if(!guest){
+ if(!guest&&!staticSite){
   try{return {data:await generateLocal(settings,signal),offline:false}}
   catch(e){
    signal.throwIfAborted()
@@ -121,7 +122,7 @@ async function chooseEngine(q:string,signal:AbortSignal){
 export async function generateFromText(q:string,signal:AbortSignal,prior?:EngineChoice){
  let choice=prior
  const automatic=/开源制版/.test(q)&&!/free\s*sewing|garment\s*code/i.test(q)
- if(automatic&&!choice&&!guest){
+ if(automatic&&!choice&&!guest&&!staticSite){
   try{choice=await chooseEngine(q,signal)}catch{signal.throwIfAborted()}
  }
  const explicit=sewingChoice(q)
@@ -169,7 +170,7 @@ export async function generateFromText(q:string,signal:AbortSignal,prior?:Engine
   }
   if(template.assembly)template.assembly.recipe=recipe
  }
- if(automatic&&!guest)title=(choice?'本机 Qwen3 · select_pattern → ':'模型不可用 · 本机规则 → ')+title
+ if(automatic&&!guest&&!staticSite)title=(choice?'本机 Qwen3 · select_pattern → ':'模型不可用 · 本机规则 → ')+title
  const color=named(q).at(-1)?.color??choice?.color
  return {choice,ops:operations(template,color),changes:[title,template.sections!.length+' 片 · '+(template.stitches?.length??0)+' 对缝段'+(color?' · '+color:''),'采用示例量体，替换当前版型、裁线和照片面料。应用前请核对。']}
 }
@@ -196,14 +197,14 @@ export function PatternMachine({disabled,apply,done}:{disabled:boolean,apply:(op
  }
  function edit(v:Partial<Params>){pick('');preview(undefined);source.current='';say('');set({...form,...v})}
  return <details className="patternMachine"><summary>参数制版 · GarmentCode</summary>
- <p>47 组示例量体纸样，选中即预览。{guest?'载入后可继续编辑裁片。':'自定义尺寸由本机 Python 计算。'}</p>
+ <p>47 组示例量体纸样，选中即预览。{guest||staticSite?'载入后可继续编辑裁片。':'自定义尺寸由本机 Python 计算。'}</p>
  <fieldset style={{border:0,padding:0}} disabled={disabled||busy}>
  <label>内置纸样<select value={example} onChange={e=>{
   const id=e.target.value,record=patternLibrary.find(item=>item.id===id)
   edit(record?.form??initial)
   if(record){pick(id);present(record.raw,true)}
  }}><option value="">选择款式与领袖</option>{patternLibrary.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
- {!guest&&<>
+ {!guest&&!staticSite&&<>
  <label>款式<select value={form.style} onChange={e=>edit({style:e.target.value as Params['style']})}>{Object.entries(styles).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
  <label>示例体型<select value={form.body} onChange={e=>edit({body:e.target.value})}><option value="C">综合</option><option value="A">A</option><option value="B">B</option></select></label>
  {!['shirt','fitted'].includes(form.style)&&<label>下装长 · {form.bottom}%<input type="range" aria-label="下装长" min={20} max={90} step={5} value={form.bottom} onChange={e=>edit({bottom:+e.target.value})}/></label>}

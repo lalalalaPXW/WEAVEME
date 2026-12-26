@@ -1,7 +1,8 @@
+import {workstation} from '../guest'
 import {useEffect,useRef,useState} from 'react'
 import type {GarmentPlan} from './garmentAgent'
 import {download} from './media'
-import {guest} from '../guest'
+import {guest,staticSite} from '../guest'
 
 export function RunwayProof({plan}:{plan:GarmentPlan}){
  const [url,display]=useState(''),[state,notify]=useState('Blender 正在本机另建模并渲染…')
@@ -14,7 +15,7 @@ export function RunwayProof({plan}:{plan:GarmentPlan}){
   const job=new AbortController()
   exporter.current=job;save(true);fail('')
   try{
-   const res=await fetch('http://127.0.0.1:7834/'+path,{method:'POST',body:JSON.stringify(plan),credentials:'omit',redirect:'error',
+   const res=await workstation(path,{method:'POST',body:JSON.stringify(plan),credentials:'omit',redirect:'error',
     headers:{'Content-Type':'application/json','X-Weaveme-Local':path},signal:AbortSignal.any([job.signal,AbortSignal.timeout(105000)])})
    if(!res.ok||res.headers.get('Content-Type')!==(hd?'image/png':'application/octet-stream'))throw Error()
    const file=await res.blob()
@@ -24,10 +25,10 @@ export function RunwayProof({plan}:{plan:GarmentPlan}){
  }
  const [open,zoom]=useState(false)
  useEffect(()=>{
-  if(guest)return
+  if(guest||staticSite)return
   const job=new AbortController()
   let link=''
-  fetch('http://127.0.0.1:7834/atelier',{method:'POST',body:JSON.stringify(plan),credentials:'omit',redirect:'error',
+  workstation('atelier',{method:'POST',body:JSON.stringify(plan),credentials:'omit',redirect:'error',
    headers:{'Content-Type':'application/json','X-Weaveme-Local':'atelier'},signal:AbortSignal.any([job.signal,AbortSignal.timeout(105000)])})
    .then(async response=>{
     if(!response.ok||response.headers.get('Content-Type')!=='image/png')throw Error()
@@ -36,7 +37,7 @@ export function RunwayProof({plan}:{plan:GarmentPlan}){
    }).catch(()=>{if(!job.signal.aborted)notify('本机 Blender 未就绪，仍可查看工程预览。')})
   return ()=>{job.abort();if(link)URL.revokeObjectURL(link)}
  },[plan])
- if(guest)return null
+ if(guest||staticSite)return null
  return <div className={'runwayProof'+(open?' expanded':'')}>
   {url?<><button className="runwayImage" aria-label={open?'缩小效果图':'放大效果图'} onClick={()=>zoom(!open)}><img src={url} alt="Blender 立裁概念图"/></button>
    <div><strong>Blender · 立裁概念图</strong><p>按同一方案另建模。与可编辑稿的褶位和垂坠会有差别。</p>
@@ -44,4 +45,3 @@ export function RunwayProof({plan}:{plan:GarmentPlan}){
    {error&&<p role="alert">{error}</p>}</div></>:<small role="status">{state}</small>}
  </div>
 }
-

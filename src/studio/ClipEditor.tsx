@@ -1,3 +1,4 @@
+import {workstation} from '../guest'
 import {useEffect,useRef,useState} from 'react'
 import {zipSync} from 'fflate'
 import {surface} from './TryImage'
@@ -70,7 +71,7 @@ export function ClipEditor({frames,close}:{frames:ClipFrame[],close:()=>void}){
   const job=ctrl.current=new AbortController()
   wait(true);play(false);tell('正在本机双向跟踪，画面只发送到本机服务…')
   try{
-   const r=await fetch('http://127.0.0.1:7834/track-video',{method:'POST',redirect:'error',credentials:'omit',
+   const r=await workstation('track-video',{method:'POST',redirect:'error',credentials:'omit',
     headers:{'Content-Type':'application/json','X-Weaveme-Local':'track-video'},signal:job.signal,
     body:JSON.stringify({user_consent_upload:true,frames:frames.map(f=>f.raw.toDataURL('image/jpeg',.94)),points})})
    if(r.status===409)throw Error('本机模型正忙，请稍后重试')

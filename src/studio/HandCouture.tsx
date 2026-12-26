@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import {fringeStyles,garmentChoices,type Batch,type Project} from '../contracts'
-import {guest} from '../guest'
+import {guest,staticSite} from '../guest'
 import type {GarmentPlan} from './garmentAgent'
 import {restylePlan,type StitchChoice} from './refitPlan'
 import {BlenderDesk} from './BlenderDesk'
@@ -48,7 +48,7 @@ export function HandCouture({p,urls,preview,apply}:Props){
     {proof===plan&&<RunwayProof key={JSON.stringify(plan)} plan={plan}/>}
    </div>
    <div className="coutureActions">
-    {!guest&&<button className="primary" onClick={()=>render(proof===plan?undefined:plan)}>{proof===plan?'收起概念图':'渲染立裁概念图'}</button>}
+    {!guest&&!staticSite&&<button className="primary" onClick={()=>render(proof===plan?undefined:plan)}>{proof===plan?'收起概念图':'渲染立裁概念图'}</button>}
     {draft.after&&<BlenderDesk p={draft.after} urls={urls} label="渲染原稿网格"/>}
    </div>
   </div>

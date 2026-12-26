@@ -1,10 +1,11 @@
+import {workstation} from '../guest'
 import {z} from 'zod'
 import {garmentChoices,type Batch,type Project} from '../contracts'
 import {solitaire} from '../contracts/ringSeats'
 import {object,type Part} from '../modules/garments'
 import {paperRequest,makePaper,planPaper} from './paperAgent'
 import {construct,draftInstructions} from './garmentWork'
-import {planGarment,type GarmentPlan} from './garmentAgent'
+import {named,planGarment,type GarmentPlan} from './garmentAgent'
 
 const hex=z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const kinds=z.enum(['戒指','吊坠','胸针','项链','耳钉','耳坠'])
@@ -51,10 +52,41 @@ export function toolContext(p:Project,name:Action,id:string){
  }
  return null
 }
+// Keep the same validation and transaction path when server inference is unavailable.
+export function browserTool(p:Project,name:Action,id:string,q:string){
+ toolContext(p,name,id)
+ if(!q.trim()||q.length>800)throw Error('请输入 1 至 800 字的设计要求。')
+ if(name==='build_garment'){
+  const plan=planGarment(draftInstructions(q).description)
+  const args=Object.fromEntries(Object.keys(garmentChoices.shape).map(key=>[key,plan[key as keyof GarmentPlan]]))
+  return contract.parse({name,arguments:args})
+ }
+ const colors=named(q).map(c=>c.color)
+ if(name==='style_layer'){
+  const row=layer(p,id)
+  return contract.parse({name,arguments:{
+   color:colors[0]??row.color,accent:colors[1]??row.accent,
+   size:/加长|拉长/.test(q)?'加长':/缩短|变短/.test(q)?'缩短':'保持',
+   density:/加密|密一点/.test(q)?'加密':/稀疏|疏一点/.test(q)?'稀疏':'保持'
+  }})
+ }
+ const prev=name==='edit_jewel'?selected(p,id):undefined
+ const metalWord=q.match(/玫瑰金|香槟金|铂金|银色|银质|黄金|金色|白金/)?.[0]
+ const metal=metalWord==='玫瑰金'?'#ce927f':metalWord&&/银|铂|白金/.test(metalWord)?'#cad3de':
+  metalWord?'#d2a76a':/金属|戒圈/.test(q)&&colors.length?colors[0]:prev?.color??'#d2a76a'
+ const accents=named(q.replace(metalWord??'','')).map(c=>c.color)
+ const gem=/翡翠绿/.test(q)?'#078360':/祖母绿/.test(q)?'#037250':
+  /金属|戒圈/.test(q)&&!metalWord&&accents.length===1?prev?.jewel?.accent??'#bbdfed':accents.at(-1)??prev?.jewel?.accent??'#bbdfed'
+ const cut=/水滴|梨形/.test(q)?'水滴':/菱形|菱切/.test(q)?'菱形':/圆形|圆钻/.test(q)?'圆形':prev?.jewel?.shape??'圆形'
+ if(prev)return contract.parse({name,arguments:{metal,gem,cut}})
+ const kind=kinds.options.find(k=>q.includes(k))
+ if(!kind)throw Error('请说明首饰类型，例如戒指、吊坠或耳坠。')
+ return contract.parse({name,arguments:{kind,metal,gem,cut,weight:/纤细|细款/.test(q)?'纤细':/厚实|厚重|粗款/.test(q)?'厚实':'适中'}})
+}
 export async function requestTool(provider:Provider,model:string,name:Action,current:ReturnType<typeof toolContext>,question:string,signal:AbortSignal){
  if(question.length>800)throw Error('请把指令控制在 800 字以内。')
  if(provider!=='builtin'&&(!/^[a-zA-Z0-9][\w.:-]{0,95}$/.test(model)||/cloud/i.test(model)))throw Error('请填写本机已加载的模型 ID，仅限字母、数字、点、冒号、短横线和下划线。')
- const res=await fetch('http://127.0.0.1:7834/studio-tools',{method:'POST',credentials:'omit',redirect:'error',
+ const res=await workstation('studio-tools',{method:'POST',credentials:'omit',redirect:'error',
   headers:{'Content-Type':'application/json','X-Weaveme-Local':'studio-tools'},signal:AbortSignal.any([signal,AbortSignal.timeout(157000)]),
   body:JSON.stringify({provider,model:provider==='builtin'?'':model,name,current,question})})
  if(!res.ok)throw Error(res.status===409?'本机服务正忙，请稍后再试。':res.status===422?'模型没有返回合规的工具调用，原稿未改。请简化指令或换用支持工具调用的模型。':'请检查本机推理服务和所选模型。原稿未改。')

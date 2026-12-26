@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import * as T from 'three'
-import {guest} from '../guest'
+import {guest,staticSite} from '../guest'
 import type {Project} from '../contracts'
 import type {Part} from '../modules/garments'
 import {assemble} from './MaterialFactory'
@@ -75,6 +75,10 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
     }finally{release(mesh)}
    }
    if(signal.aborted)return
+   if(staticSite){
+    download(new Blob([raw],{type:'model/gltf-binary'}),name+'-Blender.glb')
+    return
+   }
    notify('Blender 正在本机渲染 '+settings.size+' px…')
    const next=await renderScene(raw,settings,signal)
    if(!signal.aborted)show({...next,url:URL.createObjectURL(next.image),raw,signature})
@@ -92,34 +96,34 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
   finally{notify('')}
  }
  const run=useRef(capture)
- useEffect(()=>{if(requested)void run.current()},[requested])
+ useEffect(()=>{if(requested&&!staticSite)void run.current()},[requested])
  const r=result?.report
  return <div className="sceneShade"><div role="dialog" aria-modal="true" aria-label="Blender 工作台" className="sceneDesk">
   <div hidden ref={root}>{!base&&p&&!part&&['front','back'].map(side=><Canvas key={side} p={{...p,parts:p.parts.filter(t=>t.kind!=='brooch')}} side={side} urls={urls} clean selected="" select={()=>{}} move={()=>{}} zoom={100}/>)}</div>
   <div className="sceneHeader"><b>BLENDER　 /　 {name}</b><small>{base?'取景方向 · 自动居中':'当前可编辑稿'} · 仅本机</small><button onClick={close}>返回设计　×</button></div>
   <div className="sceneBody">
    <div className={'scenePicture '+(result?'check':'')}>
-    {result?<img src={result.url} alt="当前作品的 Blender 渲染"/>:<div><b>当前作品 · Cycles</b><p>{base?'沿用打开面板时的视角。':'从现有几何生成三维场景。'}保留可见部件和内嵌贴图。</p></div>}
+    {result?<img src={result.url} alt="当前作品的 Blender 渲染"/>:staticSite?<div><b>导出到 Blender</b><p>保留当前模型、材质与贴图。下载后在 Blender 中选择「文件 → 导入 → glTF 2.0」。</p><p>如需 Cycles 渲染和 .blend 文件，请在本机启动 Blender 服务并导入工程。</p></div>:<div><b>当前作品 · Cycles</b><p>{base?'沿用打开面板时的视角。':'从现有几何生成三维场景。'}保留可见部件和内嵌贴图。</p></div>}
     {(busy||previous||error)&&<span role="status">{error||stage||'参数已改，画面是上一次渲染。'}</span>}
    </div>
    <div className="sceneControls">
     <fieldset disabled={busy}>
-     <legend>布光与构图</legend>
-     <div>{([['ivory','暖白'],['pearl','冷白'],['carbon','深灰']] as const).map(([k,n])=><button key={k} aria-pressed={settings.light===k} onClick={()=>update({light:k as Lighting})}>{n}</button>)}</div>
+     <legend>{staticSite?'模型朝向':'布光与构图'}</legend>
+     {!staticSite&&<div>{([['ivory','暖白'],['pearl','冷白'],['carbon','深灰']] as const).map(([k,n])=><button key={k} aria-pressed={settings.light===k} onClick={()=>update({light:k as Lighting})}>{n}</button>)}</div>}
      <div>{([['初始',0,0],['斜侧',-35,20],['背面',180,0],...(part?[['看镶面',-14,68] as const]:[])] as const).map(([title,y,x])=>
       <button key={title} aria-pressed={yaw===y&&pitch===x} onClick={()=>{turn(y);tilt(x)}}>{title}</button>)}</div>
-     {([['旋转',yaw,turn,-180,180],['俯仰',pitch,tilt,-90,90],['光位',settings.angle,(n:number)=>update({angle:n}),-180,180],['曝光',settings.exposure,(n:number)=>update({exposure:n}),-2,2]] as const).map(([title,value,fn,min,max])=>
+     {([['旋转',yaw,turn,-180,180],['俯仰',pitch,tilt,-90,90],['光位',settings.angle,(n:number)=>update({angle:n}),-180,180],['曝光',settings.exposure,(n:number)=>update({exposure:n}),-2,2]] as const).filter((_,i)=>!staticSite||i<2).map(([title,value,fn,min,max])=>
       <label className="sceneSlider" key={title}>{title}<input type="range" aria-label={title} min={min} max={max} step={max===2?.1:1} value={value} onChange={e=>fn(+e.target.value)}/><span>{value}{max===2?'':'°'}</span></label>)}
-     <div><label><input type="checkbox" checked={settings.transparent} onChange={e=>update({transparent:e.target.checked})}/>透明底</label>
+     {!staticSite&&<><div><label><input type="checkbox" checked={settings.transparent} onChange={e=>update({transparent:e.target.checked})}/>透明底</label>
      {kind!=='model'&&<><label>{kind==='cloth'?'经纬微纹':'金属拉丝'} · {settings.surfaceDetail??0}%
       <input aria-label="微纹强度" type="range" min="0" max="100" value={settings.surfaceDetail??0} onChange={e=>update({surfaceDetail:+e.target.value})}/></label>
       {!!settings.surfaceDetail&&<small>细节保存在 .blend 材质节点与渲染图中。GLB 保留原贴图。</small>}</>}
      {kind==='cloth'&&<label><input type="checkbox" checked={!!settings.refine} onChange={e=>update({refine:e.target.checked})}/>细分衣身与叠片</label>}
      {kind==='cloth'&&<label><input type="checkbox" checked={settings.thickness} onChange={e=>update({thickness:e.target.checked})}/>开放衣边加厚</label>}
      {part&&<label><input type="checkbox" checked={settings.bevel} onChange={e=>update({bevel:e.target.checked})}/>金属微倒角</label>}</div>
-     <div>{[600,1000,1600].map(size=><button key={size} aria-pressed={settings.size===size} onClick={()=>update({size})}>{size} px</button>)}</div>
+     <div>{[600,1000,1600].map(size=><button key={size} aria-pressed={settings.size===size} onClick={()=>update({size})}>{size} px</button>)}</div></>}
     </fieldset>
-    <button className="primary" disabled={busy} onClick={()=>void capture()}>{result?'重新渲染':'渲染当前作品'}</button>
+    <button className="primary" disabled={busy} onClick={()=>void capture()}>{staticSite?'下载 Blender 场景 GLB':result?'重新渲染':'渲染当前作品'}</button>
     {busy&&<button onClick={()=>{request.current?.abort();warn('已停止接收，本机渲染可能仍在运行。')}}>停止等待</button>}
     {result&&r&&<div className="sceneReport">
      <b>Blender {r.version}　·　{r.meshes} 个网格</b>
@@ -131,7 +135,7 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
       {bake&&<button disabled={busy||previous} onClick={()=>void importResult()}>写入立体 · 替换外部实体</button>}
      </div><small>修改后 GLB 已应用修改器。写入会替换当前工程中的独立实体，可撤销，保留原裁片和首饰结构。</small></>:(r.shells>0||r.bevels>0||!!r.refined)&&<small>未能生成符合导入限制的修改后 GLB，可下载 .blend 编辑。</small>}
     </div>}
-    <small>网格只交给本机服务，可能含面料、图案和首饰贴图。光照、材质和视角采用 Blender 近似。细分只作用于符合网格限制的衣身与叠片，可能改变边缘弧度。加厚与倒角按相对尺寸预演，可能发生穿插。下载的是上一次渲染的结果，修改器不写回原稿。</small>
+    {!staticSite&&<small>网格只交给本机服务，可能含面料、图案和首饰贴图。光照、材质和视角采用 Blender 近似。细分只作用于符合网格限制的衣身与叠片，可能改变边缘弧度。加厚与倒角按相对尺寸预演，可能发生穿插。下载的是上一次渲染的结果，修改器不写回原稿。</small>}
    </div>
   </div>
  </div></div>
@@ -140,7 +144,7 @@ export function BlenderDesk(props:Props){
  const [open,toggle]=useState(!!props.requested)
  const [base,freeze]=useState<Source>()
  if(guest)return null
- return <><button className="sceneOpen" disabled={props.disabled} onClick={()=>{freeze(props.source?.());toggle(true)}}>{props.label??'Blender 渲染'}</button>
+ return <><button className="sceneOpen" disabled={props.disabled} onClick={()=>{freeze(props.source?.());toggle(true)}}>{staticSite?'导出到 Blender':props.label??'Blender 渲染'}</button>
  {open&&createPortal(<Session {...props} base={base} close={()=>{toggle(false);freeze(undefined)}}/>,document.body)}</>
 }
 

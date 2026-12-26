@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync,readdirSync} from 'node:fs'
+import {resolve} from 'node:path'
+const read=name=>readFileSync(resolve('docs',name),'utf8')
+const html=read('index.html')
+assert.ok(html.includes('<title>WEAVEME · 织我 ｜在线试色与设计</title>'))
+assert.ok(html.includes('class="demoBoot"')&&!html.includes('studioBoot'))
+const refs=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).filter(v=>!v.startsWith('data:'))
+assert.ok(refs.some(v=>v.endsWith('.js')))
+for(const v of refs)assert.ok(v.startsWith('./')&&existsSync(resolve('docs',v)),v)
+const assets=readdirSync('docs/assets')
+const editor=assets.find(name=>/^main-.*\.js$/.test(name))
+assert.ok(editor,'The existing entry must load a separate studio bundle')
+const source=read('assets/'+editor)
+for(const label of ['手动立裁','整套试穿','下载 Blender 场景 GLB','设计工具','工程检查','首稿 Blender 图'])
+ assert.ok(source.includes(label),'Missing workbench action '+label)
+for(const file of ['studio.hdr','assets/collection.json','notices/GarmentCode-LICENSE.txt','.nojekyll','pose','depth','photos/shawl.png',...Array.from({length:8},(_,i)=>'photos/'+i+'.png')])
+ assert.ok(existsSync(resolve('docs',file)),file)
+assert.deepEqual(Object.keys(JSON.parse(read('assets/collection.json'))).sort(),['earing','pendalt','ring1','ring2','ring4'])
+console.log('Original entry, studio actions, complete jewelry library and browser assets verified')

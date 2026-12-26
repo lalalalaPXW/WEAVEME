@@ -61,7 +61,7 @@ const tools=['版型','立体','图层','素材','印花','首饰','专业配色
 const colors='f7f4ef e1dbd2 cdb89a b48f70 875c4d 452e25 eae1dc efc2bd ce958c b26962 803647 4a2532 e7ecf2 bacadd 849db7 4d7396 37485c 21293c e3dfed c2bbd6 958ba7 695e7d 4d404d 271e2b ffffff dadadb a09f9d 717172 393937 171717'.split(' ').map(x=>'#'+x)
 import {useDraft} from './studio/useDraft'
 import {Versions,dateLabel} from './studio/Versions'
-import {guest,stageGarment} from './guest'
+import {guest,playHome,staticSite,stageGarment} from './guest'
 import {shawlExample} from './studio/railAgent'
 type GuestProps={initial?:Project,entry?:string,play?:(open:(p:Project,entry?:string)=>void,resume:()=>void)=>import('react').ReactNode}
 export function App({initial,play,entry='' }:GuestProps){
@@ -94,7 +94,7 @@ export function App({initial,play,entry='' }:GuestProps){
  const [options,propose]=useState<{b:Batch,p:Project}[]>([])
  const [base,pin]=useState<Project>()
  useEffect(()=>{
-  if(guest)return
+  if(playHome)return
   const route=()=>pop(m=>(location.hash==='#/agent'||location.pathname==='/agent')?'设计智能体':(m==='设计智能体'||m==='穿搭对比')?'':m)
   route()
   window.addEventListener('popstate',route)
@@ -102,7 +102,7 @@ export function App({initial,play,entry='' }:GuestProps){
   return ()=>{window.removeEventListener('popstate',route);window.removeEventListener('hashchange',route)}
  },[])
  function closeModal(){
-  if(!guest&&modal==='设计智能体')window.history.replaceState(null,'',location.pathname==='/agent'?'/':location.href.split('#')[0])
+  if(!playHome&&modal==='设计智能体')window.history.replaceState(null,'',location.pathname==='/agent'?'/':location.href.split('#')[0])
   pop('')
  }
  function panel(t:string){startSewing(false);if(t==='预览'){pop('只读预览');return}if(t!==tab)setTrial(undefined);setTab(t)}
@@ -370,7 +370,7 @@ export function App({initial,play,entry='' }:GuestProps){
   await browse(false);say('已另存独立副本，当前工程未切换')
  }
  function go(t:string){
-  if(!guest&&t==='设计智能体')window.history.pushState(null,'',location.protocol==='file:'?'#/agent':'/agent')
+  if(!playHome&&t==='设计智能体')window.history.pushState(null,'',staticSite||location.protocol==='file:'?'#/agent':'/agent')
   if(t==='3D 试穿'){changeOrbit('实时试穿')}
   if(t==='3D 环视'){changeOrbit('人台');pop('3D 试穿');return}
   if(t==='试做套装'){
@@ -412,14 +412,14 @@ export function App({initial,play,entry='' }:GuestProps){
  </fieldset></dialog>}
  <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void run(()=>upload(file))}}/>
  <input ref={openInput} type="file" accept=".weaveme" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void run(async()=>{if(f.size>33*1024**2)throw Error('工程压缩包超过 33 MiB');const data=await unpackProject(new Uint8Array(await f.arrayBuffer()));replace({...data.project,id:uid(),name:((data.project.name??'导入工程').slice(0,70)+' 副本')},data.files,null,true)})}}/>
- {!(guest&&home)&&<header inert={!!modal}>{!home&&<button className="returnLink" onClick={()=>go('首页')}>← 返回首页</button>}<button className="logo" onClick={()=>go('首页')}>WEAVEME</button>
+ {!(playHome&&home)&&<header inert={!!modal}>{!home&&<button className="returnLink" onClick={()=>go('首页')}>← 返回首页</button>}<button className="logo" onClick={()=>go('首页')}>WEAVEME</button>
  {home?<nav>{['首页','我的作品','灵感选集','设计工作台','专业色库','截图试穿','3D 试穿'].map(t=><button key={t} onClick={()=>go(t)}>{t==='3D 试穿'?'3D 试穿 · 开相机':t}</button>)}</nav>:<>
  <input aria-label="工程名称" maxLength={80} value={name} onChange={e=>{rename(e.target.value);draft.change()}}/><small title={draft.failure}>修订 {p.revision}　{draft.status}</small>
  {draft.failure&&<button onClick={()=>pop('保存诊断')}>查看原因</button>}
  <button disabled={!engine.canUndo} onClick={()=>history('undo')}>↶ 撤销</button><button disabled={!engine.canRedo} onClick={()=>history('redo')}>↷ 重做</button>
- <button className="orb dockedPet" title="小梭 · 打开设计智能体" onClick={()=>go('设计智能体')}>{guest?<span>小梭</span>:<img src={photo('pet')} alt="小梭"/>}</button><button onClick={()=>go('我的作品')}>我的作品</button><button onClick={()=>go('专业色库')}>专业色库</button><button disabled={draft.saving} title="只保存已应用的修改" onClick={()=>draft.removed?go('我的作品'):void draft.persist()}>{draft.removed?'管理作品':draft.failure?'重试保存':'本地保存'}</button></>}
+ <button className="orb dockedPet" title="小梭 · 打开设计智能体" onClick={()=>go('设计智能体')}>{playHome?<span>小梭</span>:<img src={photo('pet')} alt="小梭"/>}</button><button onClick={()=>go('我的作品')}>我的作品</button><button onClick={()=>go('专业色库')}>专业色库</button><button disabled={draft.saving} title="只保存已应用的修改" onClick={()=>draft.removed?go('我的作品'):void draft.persist()}>{draft.removed?'管理作品':draft.failure?'重试保存':'本地保存'}</button></>}
  <button className="primary" onClick={()=>home?go('设计工作台'):panel('导出')}>{home?'进入工作台　↗':'导出'}</button></header>}
- {home&&guest&&play?<div inert={!!modal||!!switching}>{play((next,entry)=>{void Promise.resolve(replace(next,{},null,true,next.parts.some(t=>t.kind==='brooch')?'首饰':'版型')).then(ok=>{if(ok&&entry){changeOrbit('人台');pop(entry)}})},()=>showHome(false))}</div>:home?<Home images={covers.images} inactive={!!modal} go={go} open={showLook}/>:<main data-pane={pane} inert={!!modal}>
+ {home&&playHome&&play?<div inert={!!modal||!!switching}>{play((next,entry)=>{void Promise.resolve(replace(next,{},null,true,next.parts.some(t=>t.kind==='brooch')?'首饰':'版型')).then(ok=>{if(ok&&entry){changeOrbit('人台');pop(entry)}})},()=>showHome(false))}</div>:home?<Home images={covers.images} inactive={!!modal} go={go} open={showLook}/>:<main data-pane={pane} inert={!!modal}>
  <nav className="rail">{tools.map((t,i)=><button aria-label={t} key={t} className={tab===t?'on':''} onClick={()=>{setPane('tools');if(t==='首饰'&&a.kind!=='brooch')pick(onSide.find(x=>x.kind==='brooch')?.id??'zone0');panel(t)}}><b>{['♧','◈','▱','▧','T','◇','◑','≋','⊙','⇧'][i]}</b>{t}</button>)}</nav>
  <div className="smallPanes">{(['tools','properties'] as const).map((v,i)=><button key={v} aria-pressed={pane===v} onClick={()=>setPane(v)}>{i?'属性与细节':tab+'工具'}</button>)}</div>
  {tab==='立体'?<Studio3D startSewing={sewing} key={p.id} p={p} active={a.id} binary={p.model?files.current[p.model.assetId]:undefined} urls={urls} apply={ops=>commit(batch(ops))} importFile={importFile} leave={s=>{panel('版型');say(s)}}/>:tab==='首饰'?<Atelier bake={bakeFromStudio} properties={()=>setPane('properties')} order={()=>pop('首饰制作包')} tryOn={()=>pop('3D 试戴')} key={a.id} revision={p.revision} propose={patch=>{
@@ -490,7 +490,7 @@ export function App({initial,play,entry='' }:GuestProps){
  <p>从「素材 → 上传图片」导入首饰照片，打开抠图与裁剪，点击背景，再提取首饰外轮廓。进入首饰工坊调整材质和厚度，打开实体微距。</p>
  <h3>从手势开始</h3><p>画布下方进入隔空设计。单手环视，翻掌换面，捏合拖动，剪刀手横划裁短前后片。手移出画面取消未完成的编辑。手势环视在材质棚、实体微距与实时试穿内开启。</p>
  <h3>从小梭开始</h3><p>点击小梭，选择下发指令，尝试「@衣身 改成 #334455，@领口 改成 #B5ABA0」。只在确认后修改作品。</p>
- <h3>本机存储</h3><p>照片、工程和版本默认保存在当前浏览器。{guest?'试玩版不提供云同步。共用设备请留意本地记录。使用服务器 AI 时，经确认后会发送相应输入。':'同步空间仅在手动确认后上传完整工程，获邀成员可下载。'}相机画面不自动存档。问答、用户笔记和收藏保存在本机，未接入云端训练。工程备份包含原始素材，外发前检查使用权限。</p>
+ <h3>本机存储</h3><p>照片、工程和版本默认保存在当前浏览器。{staticSite?'线上作品保存在当前设备。请用导出工程跨设备传递。':guest?'试玩版不提供云同步。共用设备请留意本地记录。使用服务器 AI 时，经确认后会发送相应输入。':'同步空间仅在手动确认后上传完整工程，获邀成员可下载。'}相机画面不自动存档。问答、用户笔记和收藏保存在本机，未接入云端训练。工程备份包含原始素材，外发前检查使用权限。</p>
  <button onClick={()=>{if(confirm('清空当前作品所有对话线程？')){localStorage.removeItem('weaveme:threads:'+p.id);say('已清空当前作品对话')}}}>清空本稿对话</button>
  <button onClick={()=>{if(confirm('删除本机所有投喂笔记？')){localStorage.removeItem('weaveme:notes');say('本机笔记已清空')}}}>删除投喂笔记</button></>}
  {(modal==='隔空设计'||modal==='划线裁短'||modal==='画圈剪空')&&<Hands camera={modal==='隔空设计'} commitHem={commitHem} undo={engine.canUndo?()=>history('undo'):undefined} p={p} urls={urls} side={side} chooseSide={chooseSide} commit={commit} batch={batch} preview={b=>engine.preview(b)}/>}
@@ -534,11 +534,11 @@ export function App({initial,play,entry='' }:GuestProps){
   replace({...data.project,id:uid(),revision:0,name},data.files,null,true,jewel?'首饰':'立体')
  })}/>}
  {modal==='选择起点'&&<><button className="primary" onClick={()=>replace(fresh(),{},null,false,'首饰')}>空白首饰板</button><h3>从版型开始</h3><Catalog kind="cut" active="" choose={k=>replace({...fresh(),template:pattern(k)})}/></>}
- {!guest&&modal==='同步空间'&&(location.protocol==='file:'?<><p>当前是离线单文件版。运行交付目录的「启动同步工作室.cmd」，再打开下方本机工作室。</p>
- <p>离线版和网页各自保存本机作品。请先在工作台导出 .weaveme，再从网页的「我的作品」导入。仅在点击上传并确认后发送素材。</p>
+ {!guest&&modal==='同步空间'&&((staticSite||location.protocol==='file:')?<><p>此版本保存在当前浏览器。跨设备时可导出工程，在另一台设备的「我的作品」里导入。</p>
+ <p>如需账号同步，请按开发说明启动本机工作区。只有点击上传并确认后，工作区才会收到工程素材。</p>
  <button onClick={()=>run(async()=>{const bytes=await packProject(project,files.current);download(new Blob([new Uint8Array(bytes)]),project.name+'.weaveme')})}>导出当前工程</button>
- <a href="http://127.0.0.1:7835/" target="_blank" rel="noreferrer">打开本机同步工作室 ↗</a></>:<Workspace project={project} files={files.current} open={(next,data)=>replace(next,data,null,true)}/>)}
- {modal==="我的作品" &&<><div className="row">{importButton}<button onClick={()=>go('可编辑样例')}>打开样例</button><button onClick={()=>run(()=>copySaved())}>当前工程另存为</button><button onClick={()=>go('选择起点')}>新建工程</button></div>
+ <a href="https://github.com/lalalalaPXW/WEAVEME/blob/main/DEVELOPMENT.md" target="_blank" rel="noreferrer">本机服务配置说明 ↗</a></>:<Workspace project={project} files={files.current} open={(next,data)=>replace(next,data,null,true)}/>)}
+ {modal==="我的作品" &&<><div className="row">{importButton}<button onClick={()=>go('可编辑样例')}>打开样例</button>{staticSite&&<><button onClick={()=>go('灵感选集')}>灵感选集</button><button onClick={()=>go('截图试穿')}>截图试穿</button></>}<button onClick={()=>run(()=>copySaved())}>当前工程另存为</button><button onClick={()=>go('选择起点')}>新建工程</button></div>
  <button className={trash?'':'sel'} onClick={()=>run(()=>browse(false))}>本机作品</button><button className={trash?'sel':''} onClick={()=>run(()=>browse(true))}>回收站</button>{!guest&&<button onClick={()=>go('同步空间')}>同步空间</button>}<button onClick={()=>go('工程检查')}>工程检查</button>
  {!list.length&&<p>{trash?'回收站为空':'本浏览器还没有保存的工程。'}</p>}
  {list.map(t=><div className="row entry" key={t.id}><b style={{flex:1,overflowWrap:'anywhere'}}>{t.name}　·　修订 {t.revision}<br/><small>{dateLabel(t.savedAt)}</small></b>
@@ -568,11 +568,11 @@ export function App({initial,play,entry='' }:GuestProps){
  {modal==='3D 试穿'&&<Orbit snapshot={image=>{setSnapshot(image);pop('截图试穿')}} mode={orbitMode} switchMode={changeOrbit} p={proof} urls={urls}/>}
  </section></div>}
  {modal!=='设计智能体'&&(!home||modal)&&<output role="status">{!modal&&draft.removed?'本机存档已移入回收站，暂停保存。可在我的作品中还原或另存为。':!modal&&draft.failure?'保存失败 · '+draft.failure+'。可重试或导出工程。':msg}</output>}
- {!guest&&home&&!modal&&<Pet key={String(home)} home={home} open={()=>go('设计智能体')}/>}
+ {!playHome&&home&&!modal&&<Pet key={String(home)} home={home} open={()=>go('设计智能体')}/>}
  {busy&&<div className="wait">正在处理…</div>}
  </>
 }
-if(!guest)createRoot(document.getElementById('root')!).render(<App/>)
+if(!playHome)createRoot(document.getElementById('root')!).render(<App/>)
 
 
 

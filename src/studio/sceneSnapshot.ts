@@ -1,3 +1,4 @@
+import {workstation} from '../guest'
 import * as T from 'three'
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
 import {unzipSync,strFromU8} from 'fflate'
@@ -31,7 +32,7 @@ export function packet(data:ArrayBuffer,settings:SceneSettings){
 }
 export async function renderScene(data:ArrayBuffer,settings:SceneSettings,signal:AbortSignal){
  const body=packet(data,settings)
- const res=await fetch('http://127.0.0.1:7834/scene',{method:'POST',credentials:'omit',redirect:'error',
+ const res=await workstation('scene',{method:'POST',credentials:'omit',redirect:'error',
   headers:{'Content-Type':'application/octet-stream','X-Weaveme-Local':'scene'},body,
   signal:AbortSignal.any([signal,AbortSignal.timeout(178000)])})
  if(!res.ok){
@@ -43,4 +44,3 @@ export async function renderScene(data:ArrayBuffer,settings:SceneSettings,signal
  return {baked:unpack['result.glb']?new Blob([new Uint8Array(unpack['result.glb'])],{type:'model/gltf-binary'}):undefined,image:new Blob([new Uint8Array(unpack['preview.png'])],{type:'image/png'}),blend:new Blob([new Uint8Array(unpack['studio.blend'])]),
   report:JSON.parse(strFromU8(unpack['geometry.json'])) as Report}
 }
-

@@ -1,6 +1,5 @@
 import {it,expect} from 'vitest'
-import {readFileSync} from 'node:fs'
-import {unpackProject} from '../src/modules/project-delivery'
+import {geometryArchive} from './fixtures/geometry.mjs'
 import {garmentMesh} from '../src/modules/surface'
 import {projection,neutral,garmentRegion} from '../src/studio/motionFit'
 import {buildGarment,planGarment} from '../src/studio/garmentAgent'
@@ -24,7 +23,7 @@ function inspect(t,pose=joints,tune=neutral){
 }
 const raised=joints.map((p,i)=>i===13?{...p,x:.79,y:.19}:i===15?{...p,x:.91,y:.08}:p)
 it('recognises the old hand-edited long coat without a couture tag, keeps cuffs at wrists and skirt independent',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/动态细节/围合长衣.weaveme'))
+ const {project}=await geometryArchive('wrapped')
  const t=project.template,rest=inspect(t),up=inspect(t,raised)
  const cuff=f=>f.at(.811,.527)
  console.log('Old coat hem',rest.at(.56,.94),'cuff',cuff(rest),'lift',cuff(up),'max edges',rest.peak,up.peak,'p99',rest.q99,up.q99)

@@ -1,6 +1,6 @@
 import {it,expect,vi} from 'vitest'
 import {drapeSolver} from '../src/modules/surface'
-import single from '../deliverables/多项迁移/GarmentCode/detail5.json'
+import single from './fixtures/garmentcode-panel.json'
 import {fresh} from '../src/modules/garments'
 import {solverInput,trialObj} from '../src/studio/nedo'
 import {gemReport} from '../src/studio/gemReport'

@@ -2,7 +2,7 @@ import {build} from 'vite'
 import {cp,mkdir,readdir,copyFile,readFile,writeFile} from 'node:fs/promises'
 
 const server=process.argv.includes('--server')
-const out=server?'dist-demo':'docs'
+const out=server?'dist-demo':process.argv.includes('--local')?'dist':'docs'
 const deps=new URL('../node_modules/',import.meta.url)
 const modules=await import('node:fs').then(({existsSync})=>existsSync(deps)?'node_modules':'../../node_modules')
 const {ring3,...extra}=JSON.parse(await readFile('vendor/jewelry.json','utf8'))

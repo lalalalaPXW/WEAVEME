@@ -112,7 +112,7 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
    }
   }finally{if(request.current===controller)cancelRequest()}
  }
- const [provider,chooseProvider]=useState<Provider>('builtin'),[modelId,identify]=useState('')
+ const [provider,chooseProvider]=useState<Provider|'rules'>('builtin'),[modelId,identify]=useState('')
  const [action,chooseAction]=useState<Action>('design_jewel'),[renderAfter,autoRender]=useState(false)
  const [subjectId,pickSubject]=useState('')
  const jewels=p.parts.filter(editable),layers=p.drapes?.filter(l=>l.visible)??[]
@@ -130,13 +130,13 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
    if(text.length>1600||base&&previous.length>=7)throw Error('已达本轮上限，请先确认预览。')
    const source=base?.after??p,id=base?.toolId??objectId??''
    const current=toolContext(source,name,id)
-   const via=automatic?'builtin':provider
-   const raw=staticSite?browserTool(source,name,id,q):await requestTool(via,modelId.trim(),name,current,q,controller.signal)
+   const via=staticSite?'rules':automatic?'builtin':provider
+   const raw=via==='rules'?browserTool(source,name,id,q):await requestTool(via,modelId.trim(),name,current,q,controller.signal)
    if(controller.signal.aborted)return
    const {ops,changes,target,view,plan,steps,layerIds}=toolOps(source,name,id,q,raw)
    const b=batch([...(base?.b.operations??[]),...ops]),after=preview(b)
    const toolId=name==='design_jewel'?target:id
-   const next=[(staticSite?'浏览器规则':providers[via])+' · '+actions[name]+' / '+name,...changes]
+   const next=[(via==='rules'?'浏览器规则':providers[via])+' · '+actions[name]+' / '+name,...changes]
    if(base)next.push('一并应用前 '+(previous.length+1)+' 轮改动。')
    showCandidate({b,changes:next,after,target,view,plan,steps,layerIds,text,tool:name,toolId,render:!staticSite&&!automatic&&renderAfter&&!plan},base?[...previous,base]:[])
   }catch(e){
@@ -505,13 +505,13 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  <div className="loom">
  <div className="garmentBar"><button aria-pressed={mode===4} onClick={()=>{switchTo(4);change('')}}>一句成衣</button>{!guest&&<button aria-pressed={mode===5} onClick={()=>{switchTo(5);change('')}}>{staticSite?'设计工具':'模型操作'}</button>}<small>{mode===5?'只预演所选工具，确认后一次写入。':''}</small>{mode!==5&&<small>{mode===4?'输入灵感，小梭会画衣身、配色并构建各层。':'试试说「帮我设计一件潮汐般的蓝色单肩礼裙」'}</small>}</div>
  {!guest&&mode===5&&!draft&&<fieldset className="modelDock" disabled={thinking}>
-  {!staticSite&&<select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider);identify('')}}>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>}
-  {provider!=='builtin'&&<input aria-label="本机模型 ID" maxLength={96} placeholder={provider==='ollama'?'本机模型名，如 qwen3:8b':'本机模型 ID'} value={modelId} onChange={e=>identify(e.target.value)}/>}
+  {!staticSite&&<select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider|'rules');identify('')}}><option value="rules">浏览器规则</option>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>}
+  {provider!=='rules'&&provider!=='builtin'&&<input aria-label="本机模型 ID" maxLength={96} placeholder={provider==='ollama'?'本机模型名，如 qwen3:8b':'本机模型 ID'} value={modelId} onChange={e=>identify(e.target.value)}/>}
   <select aria-label="授权工具" value={action} onChange={e=>{chooseAction(e.target.value as Action);pickSubject('');change('')}}>{(Object.keys(actions) as Action[]).map(k=><option key={k} value={k}>{actions[k]}</option>)}</select>
   {action==='edit_jewel'&&<select aria-label="修改哪件首饰" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!jewels.length&&<option value="">暂无可修改件</option>}{jewels.map((j,i)=><option key={j.id} value={j.id}>{i+1} · {j.label}</option>)}</select>}
   {action==='style_layer'&&<select aria-label="修改哪一层" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!layers.length&&<option value="">请先添加叠层</option>}{layers.map(l=><option key={l.id} value={l.id}>第 {p.drapes!.indexOf(l)+1} 层 · {l.side==='front'?'正面':'背面'}{l.kind} {l.color}</option>)}</select>}
   {!staticSite&&action!=='build_garment'&&<label><input type="checkbox" checked={renderAfter} onChange={e=>autoRender(e.target.checked)}/>自动用 Blender 试渲染</label>}
-  {staticSite?<small>在浏览器按规则生成可编辑预览，确认后才写入。连接 Qwen3、LM Studio 或 Ollama 需启动本机工作室。</small>:<small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>}
+  {staticSite||provider==='rules'?<small>在浏览器按规则生成可编辑预览，确认后才写入。{staticSite&&'连接 Qwen3、LM Studio 或 Ollama 需启动本机工作室。'}</small>:<small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>}
   <button onClick={()=>change(toolExamples[action])}>{toolExamples[action]}</button>
  </fieldset>}
  <div className="row"><b>{threads[active].title}</b><small>{storageError?'本机存储失败':'本机检索 · 线程随工程编号保存'}</small><button onClick={()=>{saveThreads(threads.map((t,i)=>i===active?{title:'新设计',messages:[]}:t));change('');clearRef()}}>清空会话</button></div>

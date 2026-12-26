@@ -571,4 +571,4 @@ export function App({initial,play,entry='',firstAction }:GuestProps){
  {busy&&<div className="wait">正在处理…</div>}
  </>
 }
-if(!playHome&&!staticSite)createRoot(document.getElementById('root')!).render(<App/>)
+if(!playHome&&!staticSite&&import.meta.env.MODE!=='studio')createRoot(document.getElementById('root')!).render(<App/>)

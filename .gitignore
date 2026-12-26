@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-demo/
+dist-offline/
 .studio3/
 reconstruction/lib/
 reconstruction/models/

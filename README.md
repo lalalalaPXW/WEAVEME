@@ -4,7 +4,7 @@
 
 **从一句话到一套能继续编辑的衣服与首饰**
 
-[在线使用](https://lalalalapxw.github.io/WEAVEME/)　·　[下载免安装版 ZIP](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip)　·　[下载完整源码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip)　·　[全部版本](https://github.com/lalalalaPXW/WEAVEME/releases)
+[在线使用](https://lalalalapxw.github.io/WEAVEME/)　·　[下载本机服务完整版](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Full.zip)　·　[下载免安装版 ZIP](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip)　·　[下载完整源码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip)　·　[全部版本](https://github.com/lalalalaPXW/WEAVEME/releases)
 
 <img src="public/photos/0.png" alt="织我首页造型" width="30%"> <img src="public/photos/pet.png" alt="小梭" width="26%"> <img src="public/photos/2.png" alt="织我轮播造型" width="30%">
 
@@ -18,7 +18,7 @@
 | --- | --- |
 | [网页版](https://lalalalapxw.github.io/WEAVEME/) | 直接打开，支持手机与电脑，无需登录 |
 | [免安装工作室](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Portable.zip) | 解压 ZIP，双击 **WEAVEME.html**。无需安装 Node.js 或 Python。推荐桌面 Edge 或 Chrome |
-| [本机服务版](https://github.com/lalalalaPXW/WEAVEME/releases/download/v0.2.1/WEAVEME-Full.zip) | Windows 完整解压后双击 **Start-WEAVEME.cmd**，含工作区和 Python 服务。需 Node.js 24 和 Python 3.12。[配置说明](LOCAL-STUDIO.md) |
+| [本机服务完整版](https://github.com/lalalalaPXW/WEAVEME/releases/latest/download/WEAVEME-Full.zip) | Windows 完整解压后双击 **Start-WEAVEME.cmd**，含工作区和 Python 服务。需 Node.js 24 和 Python 3.12。[配置说明](LOCAL-STUDIO.md) |
 | [源代码](https://github.com/lalalalaPXW/WEAVEME/archive/refs/heads/main.zip) | 含设计工作室、访客前端、本地同步服务、AI 与 Blender 接口、测试和打包工具。下方有运行步骤 |
 
 **进入工作台**　打开链接后点「开始创作」或「进入工作台」。点线轴形象打开小梭，桌面端右键可以点播六种动作。进入后可使用自由剪裁、手动立裁、首饰工坊、图层、试穿与导出工具。浏览器可生成 Blender 使用的 GLB 文件。实际 Cycles 渲染和模型推理由本机服务提供。
@@ -68,7 +68,7 @@ npm run dev -- --host 127.0.0.1 --open
 | [src](src) | React 工作室、访客入口、设计引擎、数据结构和导入导出 |
 | [server](server) | 本机工作区、版本管理、访问控制和 SQLite 存储 |
 | [reconstruction](reconstruction) | Python 服务、模型适配、工具调用、图像处理与 Blender 渲染 |
-| [tests](tests) 和 [scripts](scripts) | 单元测试、交互回归、样例生成、构建和打包 |
+| [tests](tests) 和 [scripts](scripts) | 单元测试、交互回归、构建和打包 |
 | [public](public) 和 [vendor](vendor) | 运行资源、浏览器视觉组件、上游适配与模型几何 |
 | [docs](docs) | 可直接托管的展示页与工作台 |
 
@@ -76,4 +76,4 @@ npm run dev -- --host 127.0.0.1 --open
 
 [第三方软件说明](deliverables/第三方软件说明.txt) · [许可证及署名](docs/notices/) · [首饰模型对应的 OBJ 源文件和转换脚本](deliverables/Jewelry-3D-configurator-source.zip)
 
-各上游组件及模型保留相应许可。个人工程、开发机照片、私有配置、数据库、第三方服务密钥、服务器推理权重和内部验收归档不随仓库分发。公开版包含小梭、8 张轮播图、36 张灵感图和一张内置试穿样片。可在试穿时选择自己的素材。
+各上游组件及模型保留相应许可。个人工程、开发机照片、私有配置、数据库、第三方服务密钥和服务器推理权重不随仓库分发。公开版包含小梭、8 张轮播图、36 张灵感图和一张内置试穿样片。可在试穿时选择自己的素材。

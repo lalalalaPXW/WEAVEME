@@ -1,10 +1,9 @@
 import {it,expect} from 'vitest'
-import {readFileSync} from 'node:fs'
-import {unpackProject} from '../src/modules/project-delivery'
+import {geometryArchive} from './fixtures/geometry.mjs'
 import {drapeSolver} from '../src/modules/surface'
 import {Vector3} from 'three'
 it.each(['双穗围合长衣','单侧开衩'])('limits sharp kinks inside continuous sewn edges while keeping corners and grabs on %s',async name=>{
- const {project}=await unpackProject(readFileSync('deliverables/随动叠搭/'+name+'.weaveme'))
+ const {project}=await geometryArchive(name==='单侧开衩'?'slit':'sewn')
  const {net,position,advance,hold,release}=drapeSolver(project.template,true)
  const pos=i=>new Vector3().fromArray(position,i*3)
  const rows=project.template.wrapEdges.map(([p,i])=>net.edges[p][i])

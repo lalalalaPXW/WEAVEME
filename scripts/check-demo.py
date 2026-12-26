@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 root=Path(__file__).resolve().parents[1]
 with TemporaryDirectory() as temp:
-    with ZipFile(root/'deliverables/WEAVEME-免登录AI试玩-部署候选.zip') as z:z.extractall(temp)
+    with ZipFile(root/'deliverables/WEAVEME-Guest.zip') as z:z.extractall(temp)
     with socket.socket() as probe:
         probe.bind(('127.0.0.1',0))
         port=probe.getsockname()[1]

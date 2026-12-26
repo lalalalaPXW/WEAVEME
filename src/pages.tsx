@@ -28,7 +28,7 @@ function Landing(){
   }finally{clearTimeout(timer)}
  }
  useEffect(()=>{
-  const route=()=>{if(location.hash==='#/agent')void enter()}
+  const route=()=>{if(location.hash==='#/agent'||location.pathname==='/agent')void enter()}
   route()
   window.addEventListener('hashchange',route)
   const timer=setTimeout(()=>void load().catch(()=>{}),600)

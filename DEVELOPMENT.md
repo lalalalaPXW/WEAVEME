@@ -60,6 +60,7 @@ Linux 下把解释器路径换为 `reconstruction/fit-env/bin/python`。已有�
 - 使用 Edge 验证单文件工作室时，先运行 `npm run offline`，再运行 `npm install --no-save --package-lock=false playwright` 和 `node scripts/check-ensemble.cjs`。也可以把解压得到的 `WEAVEME.html` 路径作为最后一个参数传入。
 - 静态发布前运行 `npm run build:pages` 和 `node scripts/check-ensemble.cjs --pages`，从工作室首页检查小梭及其动作、衣饰套装、试穿样片、GLB 导出和旧配色链接。
 - 核对访客服务包时，在 `npm run build:demo` 后依次执行 `python scripts/package-demo.py` 和 `python scripts/check-demo.py`。检查在临时目录和本机随机端口中进行。
-- `scripts/` 中还保留了部分针对上游源码、模型和历史验收归档的专项工具，例如 `check-fusion-archive.py`。这些工具依赖额外文件，日常构建无需运行。
+- 发布前分别运行 `npm run full`、`npm run portable` 和 `python scripts/check-release.py`，核对两个下载包的版本、素材、服务代码与校验文件。
+- 将本机服务版完整解压并启动，运行 `node scripts/check-ensemble.cjs --full` 核对真实服务下的小梭、服装与首饰联动、试穿、导出和重开。
 
 [返回项目首页](README.md)

@@ -51,7 +51,7 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
  },[close])
  useEffect(()=>()=>{request.current?.abort()},[])
  useEffect(()=>()=>{if(result)URL.revokeObjectURL(result.url)},[result])
- async function capture(){
+ async function capture(exportOnly=false){
   if(request.current)return
   const job=new AbortController()
   request.current=job
@@ -75,7 +75,7 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
     }finally{release(mesh)}
    }
    if(signal.aborted)return
-   if(staticSite){
+   if(staticSite||exportOnly){
     download(new Blob([raw],{type:'model/gltf-binary'}),name+'-Blender.glb')
     return
    }
@@ -124,6 +124,7 @@ function Session({p,part,urls,base,bake,binary,requested,close}:Props&{close:()=
      <div>{[600,1000,1600].map(size=><button key={size} aria-pressed={settings.size===size} onClick={()=>update({size})}>{size} px</button>)}</div></>}
     </fieldset>
     <button className="primary" disabled={busy} onClick={()=>void capture()}>{staticSite?'下载 Blender 场景 GLB':result?'重新渲染':'渲染当前作品'}</button>
+    {!staticSite&&<button disabled={busy} onClick={()=>void capture(true)}>下载 Blender 场景 GLB</button>}
     {busy&&<button onClick={()=>{request.current?.abort();warn('已停止接收，本机渲染可能仍在运行。')}}>停止等待</button>}
     {result&&r&&<div className="sceneReport">
      <b>Blender {r.version}　·　{r.meshes} 个网格</b>

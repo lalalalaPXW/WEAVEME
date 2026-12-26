@@ -13,7 +13,7 @@ function requireValue(condition,code,message){if(!condition)throw new Problem(co
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const derive=promisify(scrypt)
 const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html; charset=utf-8',
-  '.png':'image/png','.wasm':'application/wasm','.hdr':'application/octet-stream','.onnx':'application/octet-stream',
+  '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.json':'application/json','.weaveme':'application/octet-stream','.wasm':'application/wasm','.hdr':'application/octet-stream','.onnx':'application/octet-stream',
   '.task':'application/octet-stream','.tflite':'application/octet-stream'}
 const maxArchive=33*1024**2
 const limit=512*1024**2
@@ -32,7 +32,7 @@ async function read(req,binary=false){
 async function asset(path,res,root,head){
   const name=['/','/agent'].includes(path)?'/index.html':path
   const type=types[extname(name)]
-  requireValue(type&&/^\/(?:index\.html|studio\.hdr|(?:assets|photos|pose|depth)\/[a-zA-Z0-9_.-]+)$/.test(name),404,'页面不存在')
+  requireValue(type&&/^\/(?:index\.html|play\.html|studio\.hdr|(?:assets|photos|previews|pose|depth)\/[a-zA-Z0-9_.-]+)$/.test(name),404,'页面不存在')
   const file=await open(resolve(root,name.slice(1)),'r').catch(()=>null)
   requireValue(file,404,'资源不存在')
   res.writeHead(200,{'Content-Type':type,'Content-Length':(await file.stat()).size,

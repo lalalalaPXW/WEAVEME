@@ -4,10 +4,10 @@ import {DesignEngine} from '../src/modules/design-engine'
 import {editSkirt,initialSkirt,skirtLayout,skirtProfile} from '../src/studio/skirtEdit'
 import {packProject,unpackProject} from '../src/modules/project-delivery'
 import {panelNet} from '../src/modules/surface'
-import {readFileSync} from 'node:fs'
+import {geometryArchive} from './fixtures/geometry.mjs'
 
 it('preserves original waist and side stitches across an asymmetric redraw, reopen and second edit',async()=>{
- const {project,files}=await unpackProject(readFileSync('deliverables/深度复用/一句纸样.weaveme'))
+ const {project,files}=await geometryArchive('skirt')
  const t=project.template,initial=structuredClone(t),layout=skirtLayout(t)
  expect(layout.start).toBe(2)
  const design=initialSkirt(layout)

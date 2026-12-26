@@ -1,9 +1,8 @@
 import {it,expect} from 'vitest'
 import {drapeSolver} from '../src/modules/surface'
-import {readFileSync} from 'node:fs'
-import {unpackProject} from '../src/modules/project-delivery'
+import {geometryArchive} from './fixtures/geometry.mjs'
 it('keeps the layered coat hanging from its shoulders through a sustained gust while the hem still moves',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/一句成衣/fog.weaveme'))
+ const {project}=await geometryArchive('open')
  const {advance,position,net}=drapeSolver(project.template)
  const ids=net.uv.flatMap((v,i)=>v[1]>.74?[i*3]:[])
  const rest=position.slice()
@@ -24,7 +23,7 @@ import {coatEdges,withWrap} from '../src/studio/wrapDraft'
 import {DesignEngine} from '../src/modules/design-engine'
 import {uid} from '../src/modules/garments'
 it('wraps the front and back with two open cuffs, a neck and hem, preserving the layered archive',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/一句成衣/fog.weaveme'))
+ const {project}=await geometryArchive('open')
  const ring=project.template.sections[0],ids=coatEdges(ring)
  expect(ids).toHaveLength(16)
  expect(ids.filter(i=>[0,1,2,3,8,13,14,15,16,17,22].includes(i))).toHaveLength(0)
@@ -54,7 +53,7 @@ it('wraps the front and back with two open cuffs, a neck and hem, preserving the
 
 import {bindDetails} from '../src/modules/surface'
 it('keeps the original matching outer panels together at every closed edge on the moving coat',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/动态细节/围合长衣.weaveme'))
+ const {project}=await geometryArchive('wrapped')
  const sim=drapeSolver(project.template,true)
  const {net}=sim
  const layers=bindDetails(project.drapes.filter(l=>l.nodes.length===27),net)
@@ -71,7 +70,7 @@ it('keeps the original matching outer panels together at every closed edge on th
 },15000)
 
 it('prevents distortion in the first triangle strip next to the sewn side at ordinary breeze',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/动态细节/围合长衣.weaveme'))
+ const {project}=await geometryArchive('wrapped')
  const sim=drapeSolver(project.template,true)
  const {net,position}=sim,{uv,tri}=net
  for(let i=0;i<24;i++)sim.advance(.05,'中厚',.24,true,true,.72,1)
@@ -90,7 +89,7 @@ it('prevents distortion in the first triangle strip next to the sewn side at ord
 })
 
 it('keeps matching sleeve vertices in front-to-back order away from the seam',async()=>{
- const {project}=await unpackProject(readFileSync('deliverables/动态细节/围合长衣.weaveme'))
+ const {project}=await geometryArchive('wrapped')
  const sim=drapeSolver(project.template,true)
  const {net,position}=sim
  const sleeves=[]

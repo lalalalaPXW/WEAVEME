@@ -1,13 +1,14 @@
-// Local by default. --pages simulates a subpath, --live only permits GET requests to the public site.
+// Pass a standalone HTML path, --pages for a mock subpath, --live for public GETs or --full for the local server.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {unzipSync,strFromU8}=require('fflate'),{pathToFileURL}=require('node:url')
 const pages=process.argv[2]==='--pages'
 const live=process.argv[2]==='--live'
-const web=pages||live
-const base=live?'https://lalalalapxw.github.io/WEAVEME/':'https://weaveme.invalid/WEAVEME/'
+const full=process.argv[2]==='--full'
+const web=pages||live||full
+const base=full?'http://127.0.0.1:7835/':live?'https://lalalalapxw.github.io/WEAVEME/':'https://weaveme.invalid/WEAVEME/'
 const path=require('node:path')
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'}
-const out='.studio3/agent-fit/'+(live?'live':pages?'pages':'loom')+'/'
+const out='.studio3/agent-fit/'+(full?'full':live?'live':pages?'pages':'loom')+'/'
 fs.mkdirSync(out,{recursive:true})
 const read=name=>{
  const z=unzipSync(fs.readFileSync(out+name+'.weaveme'))
@@ -29,7 +30,7 @@ const read=name=>{
    const u=new URL(r.request().url())
    if(['data:','blob:'].includes(u.protocol)||(!web&&u.protocol==='file:'))return r.continue()
    if(web&&u.href.startsWith(base)&&r.request().method()==='GET'&&!u.pathname.includes('/ai/')){
-    if(live)return r.continue()
+    if(live||full)return r.continue()
     const file=path.resolve('docs',decodeURIComponent(u.pathname.slice(new URL(base).pathname.length))||'index.html')
     if(file.startsWith(path.resolve('docs')+path.sep)&&fs.existsSync(file))
      return r.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'})
@@ -92,7 +93,7 @@ const read=name=>{
     await shot('collage')
    }
    await click(/^试做衣饰套装/)
-   if(web)assert.equal(p.url(),base+'#/agent')
+   if(web)await p.waitForURL(base+(full?'agent':'#/agent'))
    await proof.getByText(/双侧披肩/).first().waitFor()
    assert.match(await proof.innerText(),/18 个可编辑层/)
    assert.match(await proof.innerText(),/16 条缝边/)
@@ -152,6 +153,7 @@ const read=name=>{
    assert.equal(sample.drapes.filter(l=>l.shawlEdge&&l.fringeStyle==='混纱穗').length,2)
    await p.reload({waitUntil:'domcontentloaded'})
    await click('开始创作')
+   await p.locator('.rail').waitFor()
    await p.locator('input[accept=".weaveme"]').setInputFiles(out+'ensemble.weaveme')
    await p.getByText('已导入独立副本',{exact:true}).first().waitFor({state:'attached'})
    const before=await rev()
@@ -179,9 +181,9 @@ const read=name=>{
    assert.equal(edge.length,1);assert.equal(edge[0].color,'#721e37')
    assert(edge[0].nodes.every(([x])=>x>.5))
    assert.equal(hand.parts.at(-1).rails[3].joinRadius,.85)
-   if(web){
+   {
     await click('版型')
-    await click('导出到 Blender')
+    await click(pages||live?'导出到 Blender':'Blender 渲染')
     const glb=p.waitForEvent('download')
     await click('下载 Blender 场景 GLB')
     const bytes=fs.readFileSync(await (await glb).path())
@@ -189,7 +191,12 @@ const read=name=>{
     assert.equal(bytes.readUInt32LE(8),bytes.length)
     await click('返回设计　×')
     await p.getByTitle('小梭 · 打开设计智能体').first().click()
-    await click('设计工具')
+    await click(pages||live?'设计工具':'模型操作')
+    if(!pages&&!live){
+     const provider=p.getByLabel('推理来源')
+     assert.deepEqual(await provider.locator('option').evaluateAll(list=>list.map(i=>i.value).sort()),['builtin','lmstudio','ollama','rules'])
+     await provider.selectOption('rules')
+    }
     await p.getByLabel('授权工具').selectOption('design_jewel')
     await p.getByLabel('对话与指令').fill('设计一枚纤细的金色戒指，以水滴形的翡翠绿主石表现雨后的叶子')
     await click('发送')
@@ -198,11 +205,14 @@ const read=name=>{
     if(await dialog.isVisible())await click('关闭　×',dialog)
     const jewel=await save('jewel')
     assert(jewel.parts.some(t=>t.label==='戒指'&&t.jewel?.shape==='水滴'&&t.jewel.accent==='#078360'))
+    console.log('Verified GLB and model-free jewelry tools.')
+   }
+   if(web){
     await p.goto(base+'#play/ring/991133-888877-111122')
     if(!p.url().includes('play.html'))await p.reload({waitUntil:'domcontentloaded'})
     await p.locator('.playTabs').waitFor()
     assert.equal(p.url(),base+'play.html#play/ring/991133-888877-111122')
-    console.log('Verified Blender GLB, local jewel command and old palette links.')
+    console.log('Verified old palette links.')
    }
    console.log('Single revision, invalid path rollback, reimport and refit, 16 seams, 9 rails OK')
   }catch(e){

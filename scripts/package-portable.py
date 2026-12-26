@@ -19,7 +19,7 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=4) as z:
     z.write(out/'第三方软件说明.txt','Notices/ThirdParty.txt')
     for folder in [out,root/'vendor',root/'src/studio/samples']:
         for p in folder.glob('*.txt'):
-            if p.name.endswith(('LICENSE.txt','ThirdPartyNotices.txt')):
+            if p.is_file() and p.name.endswith(('LICENSE.txt','ThirdPartyNotices.txt')):
                 z.write(p,'Notices/'+folder.name+'/'+p.name)
     for name in ['@decartai/sdk','livekit-client']:
         z.write(root/'node_modules'/name/'LICENSE','Notices/'+name.split('/')[-1]+'-LICENSE.txt')

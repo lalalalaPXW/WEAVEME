@@ -11,7 +11,7 @@ Qwen3、本机照片生成、Blender 试渲染和团队同步需要独立服务�
 
 网页版　https://lalalalapxw.github.io/WEAVEME/
 完整源码与上游许可　https://github.com/lalalalaPXW/WEAVEME
-对应版本　https://github.com/lalalalaPXW/WEAVEME/tree/v0.2.0
+对应版本　https://github.com/lalalalaPXW/WEAVEME/tree/v0.2.2
 上游 OBJ 与转换脚本见对应版本中的 deliverables/Jewelry-3D-configurator-source.zip。
 
 Extract the ZIP and open WEAVEME.html in a desktop browser. Save your work as a .weaveme project before closing the window. Optional server models are distributed separately.

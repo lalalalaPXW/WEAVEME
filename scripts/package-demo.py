@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root=Path(__file__).resolve().parents[1]
-dest=root/'deliverables'/'WEAVEME-免登录AI试玩-部署候选.zip'
+dest=root/'deliverables'/'WEAVEME-Guest.zip'
 required=['dist-demo/index.html','dist-demo/assets/collection.json','reconstruction/demo.py',
           'reconstruction/wearact_site.py','reconstruction/wearact_worker.py','reconstruction/trial_budget.py','reconstruction/live_token.py','reconstruction/live_preview.py','reconstruction/demo_mesh.py','reconstruction/assistant_api.py','reconstruction/service.py',
           'reconstruction/engine.py','reconstruction/requirements.txt','DEVELOPMENT.md',

@@ -1,13 +1,14 @@
 import {readFileSync,writeFileSync,renameSync,readdirSync,mkdirSync} from 'node:fs'
-const read=f=>readFileSync('dist/'+f,'utf8')
+const read=f=>readFileSync('dist-offline/'+f,'utf8')
 let html=read('index.html').replace('</head>','<!--WEAVEME_END-->').replace(/<link rel="stylesheet" crossorigin href="\/(.*?)">/,(_,file)=>'<style>'+read(file)+'</style>').replace(/<script type="module" crossorigin src="\/(.*?)"><\/script>/,(_,file)=>'<script type="module">'+read(file).replace(/<\/script/gi,'<\\/script')+'</script>')
-const images=Object.fromEntries(readdirSync('dist/photos').filter(k=>k.endsWith('.png')).map(k=>[k.slice(0,-4),readFileSync('dist/photos/'+k).toString('base64')]))
+const gallery=['0','1','2','3','4','5','6','7','pet','life0','life1','life2','fix0','fix1','fix2','wear']
+const images=Object.fromEntries(gallery.map(k=>[k,readFileSync('dist-offline/photos/'+k+'.png').toString('base64')]))
 html=html.replace('<!--WEAVEME_END-->',()=>'<script>const photos='+JSON.stringify(images)+';window.studioPhoto=k=>{if(!photos[k].startsWith("blob:"))photos[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(photos[k]),c=>c.charCodeAt(0))],{type:"image/png"}));return photos[k]}</script><!--WEAVEME_END-->')
 if(images.wear)html=html.replace('<!--WEAVEME_END-->','<script>window.studioHasWearSample=true</script><!--WEAVEME_END-->')
-const depth=Object.fromEntries(readdirSync('dist/depth').map(k=>[k,readFileSync('dist/depth/'+k).toString('base64')]))
+const depth=Object.fromEntries(readdirSync('dist-offline/depth').map(k=>[k,readFileSync('dist-offline/depth/'+k).toString('base64')]))
 html=html.replace('<!--WEAVEME_END-->',()=>'<script>window.depthAssets='+JSON.stringify(depth)+'</script><!--WEAVEME_END-->')
-const pose=Object.fromEntries(readdirSync('dist/pose').map(k=>[k,readFileSync('dist/pose/'+k).toString('base64')]))
-html=html.replace('<!--WEAVEME_END-->',()=>'<script>window.studioHDR="'+readFileSync('dist/studio.hdr').toString('base64')+'";window.poseAssets='+JSON.stringify(pose)+'</script><!--WEAVEME_END-->')
+const pose=Object.fromEntries(readdirSync('dist-offline/pose').map(k=>[k,readFileSync('dist-offline/pose/'+k).toString('base64')]))
+html=html.replace('<!--WEAVEME_END-->',()=>'<script>window.studioHDR="'+readFileSync('dist-offline/studio.hdr').toString('base64')+'";window.poseAssets='+JSON.stringify(pose)+'</script><!--WEAVEME_END-->')
 const study={plan:JSON.parse(readFileSync('deliverables/雾织套装/立裁参数.json','utf8')),src:'data:image/png;base64,'+readFileSync('deliverables/雾织套装/雾织披肩.png').toString('base64')}
 html=html.replace('<!--WEAVEME_END-->',()=>'<script>window.weaveStudy='+JSON.stringify(study).replaceAll('<','\\u003c')+'</script><!--WEAVEME_END-->')
 const sewingNotice=readFileSync('deliverables/FreeSewing-LICENSE.txt','utf8')

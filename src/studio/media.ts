@@ -1,6 +1,6 @@
 export const photo=(id:string|number)=>(window as Window & {studioPhoto?:(n:string|number)=>string}).studioPhoto?.(id)??'./photos/'+id+'.png'
 // Only published web builds provide previews. Exports and colour sampling use photo().
-declare global {interface Window {weaveCover?:string}}
+declare global {interface Window {weaveCover?:string,weaveShuttle?:string}}
 export function preview(src:string){
  return window.weaveCover&&src.startsWith('./photos/')?src.replace('./photos/','./previews/').replace(/\.png$/,'.webp'):src
 }

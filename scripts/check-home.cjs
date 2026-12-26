@@ -36,6 +36,8 @@ const mime={js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png
    }))
    for(const [s,left,right,w,top,bottom,h] of edges)assert(left>=-1&&right<=w+1&&(s!=='.orb'||top>=0&&bottom<=h+1),JSON.stringify(edges))
   }
+  assert.equal(await p.locator('.launchLook').evaluate(el=>getComputedStyle(el).borderTopStyle),'solid','first paint must include the original outline')
+  assert(await p.evaluate(()=>window.weaveShuttle?.startsWith('data:image/webp;base64,')))
   await p.locator('button.orb img').evaluate(img=>img.decode())
   await check()
   await p.waitForTimeout(5300)

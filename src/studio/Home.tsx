@@ -28,7 +28,9 @@ export function HomeHeader({go,inactive}:{go:(t:string)=>void,inactive:boolean})
 
 export function ShuttleImage({alt}:{alt:string}){
  const src=photo('pet')
- return <img src={preview(src)} alt={alt} onError={e=>{
+ return <img src={preview(src)} alt={alt}
+  style={window.weaveShuttle?{aspectRatio:'1',background:'url('+window.weaveShuttle+') center/contain no-repeat'}:undefined}
+  onLoad={e=>{e.currentTarget.style.background='none'}} onError={e=>{
   if(e.currentTarget.getAttribute('src')!==src)e.currentTarget.src=src
  }}/>
 }

@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Home,HomeHeader,Pet,useStageSize} from './studio/Home'
 import {useSeason} from './studio/Season'
+import './studio/assistant.css'
 import './style.css'
 import './responsive.css'
 

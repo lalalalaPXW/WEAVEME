@@ -10,6 +10,7 @@ target=out/'WEAVEME-Portable.zip'
 offline=out/'WEAVEME-工作室-v5.html'
 with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=4) as z:
     z.write(offline,'WEAVEME.html')
+    z.writestr('WEAVEME-Online.url','[InternetShortcut]\r\nURL=https://weaveme-studio.alightmoss65536.chatgpt.site/\r\n')
     z.write(root/'QUICKSTART.md','START-HERE.txt')
     for sample in ['雾织披肩','绛穗右披']:
         p=out/'雾织套装'/(sample+'.weaveme')

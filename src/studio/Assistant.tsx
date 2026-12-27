@@ -3,6 +3,7 @@ import {shapeSample,silhouette,traceDraft} from './referenceShape'
 import {recall,preferenceWarnings} from './threadRecall'
 import {projectQuestion} from './projectQuestions'
 import {localDesignAnswer} from './designAnswers'
+import {cloudEndpoint,cloudReady,cloudRequest} from './cloudAssistant'
 import {BriefEditor} from './BriefEditor'
 import {staticSite,guest,inferenceHost,takeGarment} from '../guest'
 import {cloContours} from './cloDraft'
@@ -114,14 +115,36 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  }
  const [provider,chooseProvider]=useState<Provider|'rules'>('builtin'),[modelId,identify]=useState('')
  const [action,chooseAction]=useState<Action>('design_jewel'),[renderAfter,autoRender]=useState(false)
+ const [askCloud,selectAdvice]=useState(true),[consent,agree]=useState(false)
+ const [cloudStatus,setCloudStatus]=useState<'checking'|'ready'|'off'|'error'>('checking')
+ const cloud=mode===6&&!!cloudEndpoint
+ useEffect(()=>{
+  if(!cloud)return
+  const controller=new AbortController()
+  setCloudStatus('checking')
+  cloudReady(controller.signal).then(ready=>{
+   if(!controller.signal.aborted)setCloudStatus(ready?'ready':'off')
+  }).catch(()=>{if(!controller.signal.aborted)setCloudStatus('error')})
+  return ()=>controller.abort()
+ },[cloud])
+ async function askQwen(q:string){
+  const controller=new AbortController()
+  request.current=controller;think(true)
+  try{
+   const text=await cloudRequest('advice',q,null,controller.signal)
+   if(!controller.signal.aborted){record(q,'云端千问 · '+text);set('')}
+  }catch(e){
+   if(!controller.signal.aborted)note((e as Error).message+' 可切换到专业问答。')
+  }finally{if(request.current===controller)cancelRequest()}
+ }
  const [subjectId,pickSubject]=useState('')
  const jewels=p.parts.filter(editable),layers=p.drapes?.filter(l=>l.visible)??[]
  const objectId=action==='edit_jewel'?(jewels.find(j=>j.id===subjectId)??jewels.find(j=>j.id===a.id)??jewels[0])?.id:
   action==='style_layer'?(layers.find(l=>l.id===subjectId)??layers.at(-1))?.id:undefined
- async function callTool(q:string,name:Action,base?:Candidate,automatic=false){
+ async function callTool(q:string,name:Action,base?:Candidate,sourceMode:'selected'|'automatic'|'cloud'='selected'){
   if(request.current||guest)return
   if(!base)change(q)
-  switchTo(5);compare(false);note('')
+  switchTo(sourceMode==='cloud'?6:5);compare(false);note('')
   const controller=new AbortController()
   request.current=controller;think(true)
   try{
@@ -130,17 +153,21 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
    if(text.length>1600||base&&previous.length>=7)throw Error('已达本轮上限，请先确认预览。')
    const source=base?.after??p,id=base?.toolId??objectId??''
    const current=toolContext(source,name,id)
-   const via=staticSite?'rules':automatic?'builtin':provider
-   const raw=via==='rules'?browserTool(source,name,id,q):await requestTool(via,modelId.trim(),name,current,q,controller.signal)
+   const via=sourceMode==='cloud'?'cloud':staticSite?'rules':sourceMode==='automatic'?'builtin':provider
+   const raw=via==='cloud'?await cloudRequest(name,q,current,controller.signal)
+    :via==='rules'?browserTool(source,name,id,q):await requestTool(via,modelId.trim(),name,current,q,controller.signal)
    if(controller.signal.aborted)return
    const {ops,changes,target,view,plan,steps,layerIds}=toolOps(source,name,id,q,raw)
    const b=batch([...(base?.b.operations??[]),...ops]),after=preview(b)
    const toolId=name==='design_jewel'?target:id
-   const next=[(via==='rules'?'浏览器规则':providers[via])+' · '+actions[name]+' / '+name,...changes]
+   const next=[(via==='cloud'?'云端千问':via==='rules'?'浏览器规则':providers[via])+' · '+actions[name]+' / '+name,...changes]
+   if(via==='cloud')next.push('追加预览使用浏览器规则，不再发送到云端。')
    if(base)next.push('一并应用前 '+(previous.length+1)+' 轮改动。')
-   showCandidate({b,changes:next,after,target,view,plan,steps,layerIds,text,tool:name,toolId,render:!staticSite&&!automatic&&renderAfter&&!plan},base?[...previous,base]:[])
+   showCandidate({b,changes:next,after,target,view,plan,steps,layerIds,text,tool:name,toolId,render:!staticSite&&sourceMode==='selected'&&renderAfter&&!plan},base?[...previous,base]:[])
   }catch(e){
-   if(!controller.signal.aborted)note(e instanceof TypeError?'请先启动本机工作室服务。':e instanceof DOMException?'模型响应超时，原稿未改。':e instanceof Error?e.message:'模型调用失败。')
+   if(controller.signal.aborted)return
+   if(sourceMode==='cloud')note((e instanceof Error&&e.name==='Error'?e.message:'无法预览本次结果。')+' 原稿未改，可切换到设计工具。')
+   else note(e instanceof TypeError?'请先启动本机工作室服务。':e instanceof DOMException?'模型响应超时，原稿未改。':e instanceof Error?e.message:'模型调用失败。')
   }finally{if(request.current===controller)cancelRequest()}
  }
  async function createGarment(q:string,allowModel:boolean,base?:Candidate){
@@ -276,6 +303,12 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
   if(request.current)return
   q=q.trim()
   if(!q)return
+  if(m===6){
+   if(!cloud||!consent||cloudStatus!=='ready'||draft||busy)return
+   change(q);compare(false)
+   if(askCloud)return void askQwen(q)
+   return void callTool(q,action,undefined,'cloud')
+  }
   change('');compare(false)
   const together=combinedSteps(q)
   if((m===0||m===1||m===4)&&together&&!splitLook(q))return editSet(q,together)
@@ -296,7 +329,7 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
   if((m===0||m===1||m===4)&&localWork(q))return editLayers(q)
   if(!guest&&(m===1||m===0)&&jewelRequest(q)&&!garmentRequest(q)){
    chooseProvider('builtin');chooseAction('design_jewel');autoRender(false)
-   return void callTool(q,'design_jewel',undefined,true)
+   return void callTool(q,'design_jewel',undefined,'automatic')
   }
   if(m===4||m!==2&&(garmentRequest(q)||paperRequest(q))){
    return void createGarment(q,!guest||m===4)
@@ -356,7 +389,7 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
   const hits=findNotes(q,notes)
   record(q,[refs.join('\n\n')||(hits.length?'仅找到个人记录，请核对原始出处。':'本地资料不足，无法确定。'),...hits.map(n=>'待核验 · 用户笔记 / '+n+'（本机笔记编号 '+(notes.indexOf(n)+1)+'）')].join('\n\n'))
  }
- function change(v:string){cancelRequest();set(v);prepare(undefined);note('');append('');remember([])}
+ function change(v:string){cancelRequest();agree(false);set(v);prepare(undefined);note('');append('');remember([])}
  function showCandidate(next:Candidate,prior:Candidate[]){
   set(next.text);prepare(next);remember(prior);focus(next.target);inspect(next.view)
   append('');note('');compare(false)
@@ -503,16 +536,27 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  {lessons.filter(t=>match(t.join(' '))).map(([c,n])=><button key={n} onClick={()=>send(n,1)}><small>{c}</small>　{n}</button>)}
  {guides.filter(t=>match(t.join(' '))).map(([n])=><button key={n} onClick={()=>send(n,1)}><small>手册</small>　{n}</button>)}</div>
  <div className="loom">
- <div className="garmentBar"><button aria-pressed={mode===4} onClick={()=>{switchTo(4);change('')}}>一句成衣</button>{!guest&&<button aria-pressed={mode===5} onClick={()=>{switchTo(5);change('')}}>{staticSite?'设计工具':'模型操作'}</button>}<small>{mode===5?'只预演所选工具，确认后一次写入。':''}</small>{mode!==5&&<small>{mode===4?'输入灵感，小梭会画衣身、配色并构建各层。':'试试说「帮我设计一件潮汐般的蓝色单肩礼裙」'}</small>}</div>
- {!guest&&mode===5&&!draft&&<fieldset className="modelDock" disabled={thinking}>
-  {!staticSite&&<select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider|'rules');identify('')}}><option value="rules">浏览器规则</option>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>}
-  {provider!=='rules'&&provider!=='builtin'&&<input aria-label="本机模型 ID" maxLength={96} placeholder={provider==='ollama'?'本机模型名，如 qwen3:8b':'本机模型 ID'} value={modelId} onChange={e=>identify(e.target.value)}/>}
-  <select aria-label="授权工具" value={action} onChange={e=>{chooseAction(e.target.value as Action);pickSubject('');change('')}}>{(Object.keys(actions) as Action[]).map(k=><option key={k} value={k}>{actions[k]}</option>)}</select>
-  {action==='edit_jewel'&&<select aria-label="修改哪件首饰" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!jewels.length&&<option value="">暂无可修改件</option>}{jewels.map((j,i)=><option key={j.id} value={j.id}>{i+1} · {j.label}</option>)}</select>}
-  {action==='style_layer'&&<select aria-label="修改哪一层" value={objectId??''} onChange={e=>pickSubject(e.target.value)}>{!layers.length&&<option value="">请先添加叠层</option>}{layers.map(l=><option key={l.id} value={l.id}>第 {p.drapes!.indexOf(l)+1} 层 · {l.side==='front'?'正面':'背面'}{l.kind} {l.color}</option>)}</select>}
-  {!staticSite&&action!=='build_garment'&&<label><input type="checkbox" checked={renderAfter} onChange={e=>autoRender(e.target.checked)}/>自动用 Blender 试渲染</label>}
-  {staticSite||provider==='rules'?<small>在浏览器按规则生成可编辑预览，确认后才写入。{staticSite&&'连接 Qwen3、LM Studio 或 Ollama 需启动本机工作室。'}</small>:<small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>}
-  <button onClick={()=>change(toolExamples[action])}>{toolExamples[action]}</button>
+ <div className="garmentBar">
+  <button aria-pressed={mode===4} onClick={()=>{switchTo(4);change('')}}>一句成衣</button>
+  {!guest&&<button aria-pressed={mode===5} onClick={()=>{switchTo(5);change(cloud&&!draft?cmd:'')}}>{staticSite?'设计工具':'模型操作'}</button>}
+  {cloudEndpoint&&<button aria-pressed={cloud} onClick={()=>{switchTo(6);change(draft?'':cmd)}}>云端千问</button>}
+  <small>{cloud?'每次发送前单独确认。':mode===5?'只预演所选工具，确认后一次写入。':mode===4?'输入灵感，小梭会画衣身、配色并构建各层。':'试试说「帮我设计一件潮汐般的蓝色单肩礼裙」'}</small>
+ </div>
+ {cloud&&cloudStatus!=='ready'&&<div role="status">{cloudStatus==='checking'?'正在检查服务状态…':cloudStatus==='off'?'本站暂未开启千问，仍可使用设计工具和专业问答。':'无法连接千问，仍可使用设计工具和专业问答。'}</div>}
+ {!guest&&(mode===5||cloud&&cloudStatus==='ready')&&!draft&&<fieldset className="modelDock" disabled={thinking}>
+  {!staticSite&&!cloud&&<select aria-label="推理来源" value={provider} onChange={e=>{chooseProvider(e.target.value as Provider|'rules');identify('')}}><option value="rules">浏览器规则</option>{(Object.keys(providers) as Provider[]).map(k=><option value={k} key={k}>{providers[k]}</option>)}</select>}
+  {(staticSite||!cloud)&&provider!=='rules'&&provider!=='builtin'&&<input aria-label="本机模型 ID" maxLength={96} placeholder={provider==='ollama'?'本机模型名，如 qwen3:8b':'本机模型 ID'} value={modelId} onChange={e=>identify(e.target.value)}/>}
+  <select aria-label={cloud?'千问任务':'授权工具'} value={cloud&&askCloud?'advice':action} onChange={e=>{
+   const name=e.target.value
+   if(cloud)selectAdvice(name==='advice')
+   if(name!=='advice')chooseAction(name as Action)
+   pickSubject('');change(cloud?cmd:'')
+  }}>{cloud&&<option value="advice">设计问答</option>}{(Object.keys(actions) as Action[]).map(k=><option key={k} value={k}>{actions[k]}</option>)}</select>
+  {(!cloud||!askCloud)&&action==='edit_jewel'&&<select aria-label="修改哪件首饰" value={objectId??''} onChange={e=>{pickSubject(e.target.value);agree(false)}}>{!jewels.length&&<option value="">暂无可修改件</option>}{jewels.map((j,i)=><option key={j.id} value={j.id}>{i+1} · {j.label}</option>)}</select>}
+  {(!cloud||!askCloud)&&action==='style_layer'&&<select aria-label="修改哪一层" value={objectId??''} onChange={e=>{pickSubject(e.target.value);agree(false)}}>{!layers.length&&<option value="">请先添加叠层</option>}{layers.map(l=><option key={l.id} value={l.id}>第 {p.drapes!.indexOf(l)+1} 层 · {l.side==='front'?'正面':'背面'}{l.kind} {l.color}</option>)}</select>}
+  {!staticSite&&!cloud&&action!=='build_garment'&&<label><input type="checkbox" checked={renderAfter} onChange={e=>autoRender(e.target.checked)}/>自动用 Blender 试渲染</label>}
+  {cloud?<small>不附带图片、笔记、历史对话或工程文件。{askCloud?'建议仅供参考。':'先预览，确认后才写入作品。'}</small>:staticSite||provider==='rules'?<small>在浏览器按规则生成可编辑预览，确认后才写入。{staticSite&&'连接 Qwen3、LM Studio 或 Ollama 需启动本机工作室。'}</small>:<small>仅提交本轮文字和所选颜色、切形。{provider==='builtin'?'Qwen3 在本机运行。':'请仅连接离线模型，确认本机服务不会转发内容。端口 '+(provider==='ollama'?'11434':'1234')+'。'} 不发送图片或工程文件。</small>}
+  {cloud&&askCloud?<button onClick={()=>change('墨绿披风怎样搭配金色首饰？')}>墨绿披风怎样搭配金色首饰？</button>:<button onClick={()=>change(toolExamples[action])}>{toolExamples[action]}</button>}
  </fieldset>}
  <div className="row"><b>{threads[active].title}</b><small>{storageError?'本机存储失败':'本机检索 · 线程随工程编号保存'}</small><button onClick={()=>{saveThreads(threads.map((t,i)=>i===active?{title:'新设计',messages:[]}:t));change('');clearRef()}}>清空会话</button></div>
  <div className="chat" ref={node=>{if(node)node.scrollTop=node.scrollHeight}}>
@@ -561,7 +605,10 @@ export function Assistant({compareVariants,side,urls,a,p,colorOps,batch,preview,
  {mode===3&&<small>发送时仅向{inferenceHost} Qwen3 提供问题、{quoted>=0?'第 '+(quoted/2+1)+' 轮与最近一轮':'最近两轮'}对话、本线程偏好、参考图色号、结构摘要及匹配的工作室笔记。无图片。生成建议需核对，点色号可预览。</small>}
  {thinking&&<div role="status">模型推理中… <button onClick={()=>{cancelRequest();note('已取消接收。推理任务可能仍在运行。')}}>取消生成</button></div>}
  {mode===0&&<div><select aria-label="引用对象" value={target} onChange={e=>{focus(e.target.value);change('')}}>{(draft?.after??p).parts.map((t,i)=><option key={t.id} value={t.id}>@{t.label} · {i+1}</option>)}</select>{examples.map(s=><button key={s} disabled={busy} onClick={()=>suggest(s)}>{s}</button>)}</div>}
- <form onSubmit={e=>{e.preventDefault();send(cmd)}}><input aria-label="对话与指令" maxLength={1600} placeholder={['@衣身 改成 #334455，@领口 改成 #C8B390','检索设计笔记、操作手册与个人资料…','输入知识与出处，仅保存在本机，标记待核验…','结合当前作品提问，最多 800 字…','写一句设计要求，如雾灰长衣、绒领、袖口流苏…',staticSite?'写下款式、材质和颜色…':'写下希望模型执行的设计要求…'][mode]} value={cmd} onChange={e=>change(e.target.value)}/><button className="primary" disabled={thinking||busy||!cmd.trim()}>发送</button></form>
+ {cloud&&cloudStatus==='ready'&&!draft&&<label className="cloudConsent"><input type="checkbox" checked={consent} disabled={thinking||!cmd.trim()} onChange={e=>agree(e.target.checked)}/>
+  同意本次将输入文字{!askCloud&&(action==='edit_jewel'?'和所选首饰的配色、切形':action==='style_layer'?'和所选叠层的配色':'')}经本站服务发送给阿里云百炼
+ </label>}
+ <form onSubmit={e=>{e.preventDefault();send(cmd)}}><input aria-label="对话与指令" maxLength={cloud?800:1600} placeholder={['@衣身 改成 #334455，@领口 改成 #C8B390','检索设计笔记、操作手册与个人资料…','输入知识与出处，仅保存在本机，标记待核验…','结合当前作品提问，最多 800 字…','写一句设计要求，如雾灰长衣、绒领、袖口流苏…',staticSite?'写下款式、材质和颜色…':'写下希望模型执行的设计要求…','输入设计问题或要求，最多 800 字…'][mode]} value={cmd} onChange={e=>change(e.target.value)}/><button className="primary" disabled={thinking||busy||!cmd.trim()||cloud&&(!consent||cloudStatus!=='ready'||!!draft)}>发送</button></form>
  {!thinking&&<Dictate key={active+'-'+mode+'-'+cmd} fill={text=>change((cmd+text).slice(0,1600))}/>}
   <div className="reference"><label>{busy?'正在提色…':ref?'更换参考图':'＋ 上传参考图提色'}<input hidden type="file" disabled={busy} accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void sample(f)}}/></label>
  {ref?<><img src={ref.src} alt="提色参考"/><div>{ref.colors.map(c=><button key={c} title={c} aria-label={c} style={{background:c}} onClick={()=>suggest('改成 '+c)}/>)}</div></>:<small>仅本次取色，图片不会加入工程</small>}</div>

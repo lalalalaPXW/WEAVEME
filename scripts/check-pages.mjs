@@ -25,6 +25,7 @@ const studio=entry.match(/["'](?:\.\/|assets\/)(main-[\w-]+\.js)["']/)
 assert.ok(studio,'editor should load independently of the home')
 assert.ok(entry.length<500000&&!html.includes('modulepreload'),'keep the home independent of heavy assets')
 const app=entry+read('assets/'+studio[1])
+assert.ok(!app.includes('DASHSCOPE_API_KEY')&&!app.includes('dashscope.aliyuncs.com'),'provider credentials and URL belong to the server')
 assert.ok(html.includes('window.weaveCover="data:image/webp;base64,'))
 for(const id of ['pet','life0','life1','life2','fix0','fix1','fix2',0,1,2,3,4,5,6,7]){
  const bytes=readFileSync(out+'/previews/'+id+'.webp')

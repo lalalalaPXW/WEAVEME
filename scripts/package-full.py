@@ -8,6 +8,8 @@ root = Path(__file__).resolve().parents[1]
 out = root / 'deliverables' / 'WEAVEME-Full.zip'
 paths = {
     'server/start.mjs', 'server/workspace.mjs', 'server/PREVIEW.md',
+    'build-server/start-ai.mjs', 'build-server/ai-worker/index.js',
+    'build-server/ai-worker/drizzle/0000_assistant_usage.sql',
     'build-server/archive.mjs', 'dist/index.html', 'dist/studio.hdr', 'dist/photos/shawl.png', 'dist/play.html', 'dist/assets/collection.json',
     'dist-demo/index.html', 'dist-demo/studio.hdr', 'dist-demo/assets/collection.json',
     'vendor/bridges/local_models.py', 'vendor/bridges/blender.py', 'vendor/bridges/garment_target.py', 'vendor/garmentcode/LICENSE',

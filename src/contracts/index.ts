@@ -9,6 +9,8 @@ import {wireSection} from './wireSection'
 export {sectionError,signedArea,type SectionPoint} from './wireSection'
 import {gemCut} from './gemCut'
 import {selvedgeSource} from './selvedge'
+import {drapeWeaves,garmentChoices} from './assistant'
+export {drapeWeaves,garmentChoices}
 
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/)
 const unit = z.number().min(0).max(1)
@@ -31,14 +33,6 @@ const photoPull=z.tuple([unit,unit,z.number().min(-.3).max(.3),z.number().min(-.
 export const groupFinishes=['抛光金属','磨砂金属','拉丝金属','珍珠','宝石','翡翠','珐琅'] as const
 const edgeIndex=z.tuple([z.int().min(0).max(panelLimit-1),z.int().min(0).max(95)])
 const fabricType=z.enum(['待确认','纯棉平纹','棉涤混纺','亚麻混纺','运动网眼','缎面','羊毛呢','绗缝尼龙','牛仔斜纹'])
-export const drapeWeaves=['粗花呢','缎面','羊毛呢','亚麻混纺','牛仔斜纹','运动网眼'] as const
-export const garmentChoices=z.strictObject({
- shape:z.enum(['裹身长衣','单肩礼裙','披风','短外套']),
- lapel:z.enum(['绒领','翻领','荷叶边','净边']),fabric:z.enum(drapeWeaves),
- trim:z.enum(['流苏','褶裥','无']),direction:z.enum(['偏左','偏右','居中']),
- volume:z.enum(['收身','自然','大摆']),length:z.enum(['长','中','短']),
- base:hex,lining:hex,accent:hex
-})
 export const fringeStyles=['散穗','卷穗','绞穗','混纱穗'] as const
 export const couturePlan=garmentChoices.extend({
   shawlSide:z.enum(['左','右','双']).optional(),shawlDrop:z.number().min(.08).max(.24).optional(),

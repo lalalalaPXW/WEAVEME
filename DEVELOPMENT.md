@@ -30,7 +30,42 @@ npm run serve
 | `npm run full` | 构建本机服务版 `WEAVEME-Full.zip`，预编译工作室与本机服务的使用方法见 [本机服务说明](LOCAL-STUDIO.md) |
 | `npm run build:demo` | 生成 `dist-demo/`，供下方的访客服务使用 |
 
-静态站可在子目录运行。相机预览建议使用 HTTPS 或本机回环地址。使用者选择「仅本机试配」即可在浏览器中按规则搭配。公开静态站不连接推理服务。
+静态站可在子目录运行。相机预览建议使用 HTTPS 或本机回环地址。使用者选择「仅本机试配」即可在浏览器中按规则搭配。公开静态站默认不连接推理服务。
+
+## 小梭的可选访客接口
+
+网关固定使用北京地域的 `qwen4-max`，不会自动切换模型。仅使用赠送额度时，先在[免费额度页](https://bailian.console.aliyun.com/cn-beijing/costing-balance/free-quota)核对该型号的余量与有效期，开启「用完即停」并等待生效。为织我单独创建 API Key，在自定义权限中仅允许该型号。若无法确认保护已生效，请保持网关关闭。收到百炼的 `AllocationQuota.FreeTierOnly` 后，当前网关进程会停止后续推理请求。恢复前请重新确认额度和保护状态，再重启服务。
+
+本机 Qwen3 与访客服务独立运行。默认构建保留「专业问答」和「设计工具」，不会连接访客的电脑。无需申请密钥即可在源码目录运行 `npm run test:ai`。测试用模拟响应覆盖问答、服装起稿、首饰新建和修改、叠层调整、限额及异常处理。
+
+独立服务使用 Node.js 24 和项目锁定的 Zod。执行 `npm ci` 后运行 `npm run serve:ai`。进程只监听 `127.0.0.1:7836`。未配置时，访问 [服务状态](http://127.0.0.1:7836/ai/assistant/status) 应看到 `{"enabled":false}`。查询状态不会调用模型，也不能证明密钥有效。
+
+| 配置位置 | 变量 | 用途 |
+| --- | --- | --- |
+| 网页和本机服务版构建 | `VITE_WEAVEME_AI_ORIGIN` | 独立服务的 HTTPS 来源，例如 `https://ai.example.com`。只填协议和主机，可含端口。留空隐藏云端入口 |
+| 服务端 | `WEAVEME_SITE_ORIGIN` | 主网站的 HTTPS 来源，例如 `https://studio.example.com`，末尾不带斜杠 |
+| 服务端 | `WEAVEME_AI_PAGES_ORIGIN` | 可选。额外允许一个完整的 GitHub Pages 来源，如 `https://owner.github.io`。同一来源下所有项目共用该权限 |
+| 服务端 | `WEAVEME_AI_DESKTOP` | 仅设为 `1` 时额外允许 `http://127.0.0.1:7835`。不允许 file 页面和其他本机端口 |
+| 服务端 | `DASHSCOPE_API_KEY` | 专用于访客服务的[百炼北京地域密钥](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope/)。只通过服务端密钥管理注入 |
+| 服务端 | `WEAVEME_AI_WORKSPACE_ID` | 可选。使用[北京业务空间专属地址](https://help.aliyun.com/zh/model-studio/base-url)时，只填对应域名第一段的业务空间 ID，如 `ws-example123`。留空沿用北京共享地址，格式错误时网关关闭，不会自动切换地址 |
+| 服务端 | `WEAVEME_AI_DAILY_LIMIT` | 全站每日最多发往模型的请求次数，按 UTC 计。仅接受 1 至 99999 的整数。缺省或 0 会关闭调用 |
+| 服务端 | `WEAVEME_AI_ENABLED` | 仅在密钥、限额、网站来源均已配置且明确设为 `1` 时允许调用。默认关闭 |
+| 服务端 | `WEAVEME_AI_DATA` | 持久化用量目录，默认 `.workspace-data/ai`，须放在静态站目录外 |
+| 服务端 | `WEAVEME_AI_TRUST_PROXY` | 仅当可信反向代理会覆盖 `X-Real-IP` 时设为 `1`。默认按直连地址限流 |
+
+使用 Node 服务对外提供接口时，配置 HTTPS 反向代理。仅转发 `/ai/assistant/status` 的 GET、`/ai/assistant` 的 POST 和两者的 OPTIONS，保留浏览器的 Origin 头。静态站以指定的接口来源运行 `npm run build:pages` 并发布 `docs/`。任何 `VITE_` 变量都可能出现在网页中，禁止填入密钥。
+
+官方网页和本机服务完整版在构建时分别运行 `npm run build:pages` 和 `npm run full`，两次均指定同一个公开的 `VITE_WEAVEME_AI_ORIGIN`。本机服务版只在启动器默认地址显示该选项。压缩包还提供可独立运行的 `node build-server/start-ai.mjs` 和 Worker 构建产物，启动桌面工作室时不会启动独立网关。
+
+也可以使用独立 Worker。运行 `npm run build:ai`，将 `build-server/ai-worker/index.js` 作为 Worker ES 模块入口，绑定名为 `DB` 的 D1 数据库，首次发布时应用同目录 `drizzle/` 中的 SQL 迁移。请保留后续部署所用的数据库。只在托管平台的密钥设置中配置 API Key，禁止把密钥放入构建环境或网页。
+
+Worker 使用上表中的服务开关、网站来源、密钥、可选业务空间和每日限额。它还要求 `WEAVEME_AI_TOTAL_LIMIT` 为 1 至 99999 的累计请求上限，`WEAVEME_AI_STOP_AT` 为包含时区的截止时间。未配置、过期或数据库不可用时不调用模型。每日和累计次数由所有实例共用。单个实例内限制并发及短时请求频率。收到免费额度用完错误后数据库将记录停用状态，重新部署不会清空该状态。恢复前必须重新核验免费额度及用完即停开关。可在服务端关闭 `WEAVEME_AI_ENABLED` 并重新部署以暂停访客请求。
+
+小梭只在访客打开「云端千问」时查询状态。每次发送都需要勾选同意。问题上限 800 字，修改首饰或叠层时附上选中对象的色号、适用的切形与默认调整选项。不会附带图片、笔记、历史对话或工程文件。网关使用 [千问工具调用](https://help.aliyun.com/zh/model-studio/qwen-function-calling)，只允许本次选择的操作。前端再次校验参数并预览，确认后一次提交。追加预览使用浏览器规则。
+
+模型调用可能计费。单个网关最多同时处理 4 个请求，每个来源地址每分钟最多 6 次。SQLite 只记录每日总次数，发出前计数，失败不自动重试。日限额按同一数据库生效，无法直接限制账单金额。网站来源校验不能代替用户身份验证。公开启用前需另设服务商预算和防滥用措施。关闭开关并重启网关即可停止新调用。
+
+在独立测试目录验证界面时，使用可解析 Playwright 模块且装有 Edge 的环境。将构建变量 `VITE_WEAVEME_AI_ORIGIN` 设为保留的测试来源 `https://ai.weaveme.example`，运行 `npm run build:pages` 和 `node scripts/check-ai-browser.cjs`。浏览器请求由本机测试拦截，模型返回值由测试生成。测试构建仅供本机验证。
 
 ## 可选的 Python 服务
 
@@ -55,7 +90,7 @@ Linux 下把解释器路径换为 `reconstruction/fit-env/bin/python`。已有�
 
 ## 回归与验收
 
-- `npm run check` 依次执行静态检查、前端测试、工作区测试和工作室构建。资源有限时可分别运行 `npm run lint`、`npm test -- --maxWorkers=3 --testTimeout=30000`、`npm run test:workspace`、`npm run build`。
+- `npm run check` 依次执行静态检查、前端测试、工作区测试、访客接口测试和工作室构建。资源有限时可分别运行 `npm run lint`、`npm test -- --maxWorkers=3 --testTimeout=30000`、`npm run test:workspace`、`npm run test:ai`、`npm run build`。
 - 准备 Python 依赖和材质环境后运行 `npm run test:python`。外部上游对照工程和可选视频模型缺失时，相关用例会跳过。
 - 使用 Edge 验证单文件工作室时，先运行 `npm run offline`，再运行 `npm install --no-save --package-lock=false playwright` 和 `node scripts/check-ensemble.cjs`。也可以把解压得到的 `WEAVEME.html` 路径作为最后一个参数传入。
 - 静态发布前运行 `npm run build:pages` 和 `node scripts/check-ensemble.cjs --pages`，从工作室首页检查小梭及其动作、衣饰套装、试穿样片、GLB 导出和旧配色链接。

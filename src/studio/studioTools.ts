@@ -1,5 +1,5 @@
 import {workstation} from '../guest'
-import {z} from 'zod'
+import {actions,contract,kinds} from '../contracts/assistant'
 import {garmentChoices,type Batch,type Project} from '../contracts'
 import {solitaire} from '../contracts/ringSeats'
 import {object,type Part} from '../modules/garments'
@@ -7,16 +7,7 @@ import {paperRequest,makePaper,planPaper} from './paperAgent'
 import {construct,draftInstructions} from './garmentWork'
 import {named,planGarment,type GarmentPlan} from './garmentAgent'
 
-const hex=z.string().regex(/^#[0-9a-fA-F]{6}$/)
-const kinds=z.enum(['戒指','吊坠','胸针','项链','耳钉','耳坠'])
-const jewel=z.strictObject({metal:hex,gem:hex,cut:z.enum(['圆形','菱形','水滴'])})
-const contract=z.discriminatedUnion('name',[
- z.strictObject({name:z.literal('build_garment'),arguments:garmentChoices}),
- z.strictObject({name:z.literal('design_jewel'),arguments:jewel.extend({kind:kinds,weight:z.enum(['纤细','适中','厚实'])})}),
- z.strictObject({name:z.literal('edit_jewel'),arguments:jewel}),
- z.strictObject({name:z.literal('style_layer'),arguments:z.strictObject({color:hex,accent:hex,size:z.enum(['保持','加长','缩短']),density:z.enum(['保持','加密','稀疏'])})})
-])
-export const actions={design_jewel:'新建首饰',edit_jewel:'修改首饰',build_garment:'设计整件衣服',style_layer:'修改单层'}
+export {actions}
 export const providers={builtin:'内置 Qwen3',lmstudio:'本机 LM Studio',ollama:'本机 Ollama'}
 export type Action=keyof typeof actions
 export type Provider=keyof typeof providers

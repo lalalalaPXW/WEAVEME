@@ -85,6 +85,8 @@ header:has(input) button{padding-inline:10px}
 .loom .modelDock label,.loom .modelDock small{font-size:13px;line-height:1.5}
 .loom .modelDock button{background:white;text-align:left;color:#275848;white-space:normal}
 .loom:has(.modelDock) .chat{min-height:0}
+.loom label.cloudConsent{display:block;white-space:normal;text-decoration:none;font-size:13px;color:#27453d;margin:8px 0}
+.loom .cloudConsent input{width:auto;vertical-align:middle;margin-right:6px}
 @media(max-width:680px){.garmentBar{flex-wrap:wrap}}
 
 .agentProof .layerReadout{margin:12px 0;padding:10px;background:#f1f5f2;text-align:left;border-radius:7px}
